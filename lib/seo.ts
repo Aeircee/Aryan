@@ -34,6 +34,18 @@ export const VERIFIED_PROFILES = [
     description: "Aryan Chaudhary on LinkedIn",
   },
   {
+    label: "YouTube",
+    href: "https://youtube.com/@AryanChaudharyDesign",
+    rel: "me noopener noreferrer",
+    description: "Aryan Chaudhary on YouTube",
+  },
+  {
+    label: "Behance",
+    href: "https://behance.net/aryanchaudhary66",
+    rel: "me noopener noreferrer",
+    description: "Aryan Chaudhary on Behance",
+  },
+  {
     label: "Instagram",
     href: "https://instagram.com/aryanchaudharydesign",
     rel: "me noopener noreferrer",
@@ -50,6 +62,8 @@ export const VERIFIED_PROFILES = [
 export const SAME_AS_URLS = [
   "https://github.com/Aeircee",
   "https://www.linkedin.com/in/aeircee/",
+  "https://youtube.com/@AryanChaudharyDesign",
+  "https://behance.net/aryanchaudhary66",
   "https://instagram.com/aryanchaudharydesign",
   "https://meilysian.com",
   "https://www.doctorcodiey.in/",
@@ -94,7 +108,14 @@ export function buildStructuredData() {
         name: PERSON_NAME,
         alternateName: ["Aeircee", "aryanchaudharydesign"],
         url: SITE_URL,
-        image: `${SITE_URL}/opengraph-image`,
+        image: {
+          "@type": "ImageObject",
+          url: `${SITE_URL}/aryan-chaudhary.jpg`,
+          width: 1254,
+          height: 1254,
+          caption:
+            "Aryan Chaudhary — Designer, Developer, Co-Founder & CTO of Meilysian",
+        },
         jobTitle: "Co-Founder & CTO",
         description: SITE_DESCRIPTION,
         homeLocation: {
