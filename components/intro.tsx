@@ -46,7 +46,7 @@ export default function Intro() {
     offset: ["start 35%", "center center"]
   });
 
-  const text = `Designer and Developer with 5+ years of experience building high-performance, interactive web platforms. I specialize in crafting modern digital experiences using Next.js, TypeScript, and advanced 3D web technologies, turning ideas into scalable, visually compelling products.`;
+  const text = `Designer and Developer with 5+ years of experience building high-performance, interactive web platforms. I specialize in crafting modern digital experiences using Next.js, TypeScript, and advanced 3D web technologies, turning ideas into scalable, visually compelling products. I’m also the Co-Founder and CTO of Meilysian, a company specializing in building apps, including GoodLife.`;
 
   const words = text.split(" ");
   const step = 1 / words.length;
