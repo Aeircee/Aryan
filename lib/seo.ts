@@ -34,6 +34,12 @@ export const VERIFIED_PROFILES = [
     description: "Aryan Chaudhary on LinkedIn",
   },
   {
+    label: "Peerlist",
+    href: "https://peerlist.io/aryanchaudhary5",
+    rel: "me noopener noreferrer",
+    description: "Aryan Chaudhary on Peerlist",
+  },
+  {
     label: "YouTube",
     href: "https://youtube.com/@AryanChaudharyDesign",
     rel: "me noopener noreferrer",
@@ -62,6 +68,7 @@ export const VERIFIED_PROFILES = [
 export const SAME_AS_URLS = [
   "https://github.com/Aeircee",
   "https://www.linkedin.com/in/aeircee/",
+  "https://peerlist.io/aryanchaudhary5",
   "https://youtube.com/@AryanChaudharyDesign",
   "https://behance.net/aryanchaudhary66",
   "https://www.instagram.com/aryanchaudharydesign/",
