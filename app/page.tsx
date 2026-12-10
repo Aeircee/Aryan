@@ -6,6 +6,7 @@ import Intro from "@/components/intro";
 import Social from "@/components/Social";
 import Work from "@/components/Work";
 import ConnectWithMe from "@/components/ConnectWithMe";
+import Footer from "@/components/Footer";
 export default function Home() {
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -29,6 +30,7 @@ export default function Home() {
       <Social />
       <Work />
       <ConnectWithMe />
+      <Footer />
     </main>
   );
 }

@@ -9,29 +9,37 @@ import dccImg from "../assets/images/dcc.png";
 
 type Card = {
   title: string;
+  alt: string;
   image: any;
   bg: string;
   link: string;
+  rel: string;
 };
 
 const CARDS: Card[] = [
   {
     title: "GitHub",
+    alt: "Aryan Chaudhary on GitHub (Aeircee)",
     image: githubImg,
     bg: "#4fbf3c",
     link: "https://github.com/Aeircee",
+    rel: "me noopener noreferrer",
   },
   {
     title: "LinkedIn",
+    alt: "Aryan Chaudhary on LinkedIn",
     image: linkedinImg,
     bg: "#1caffe",
     link: "https://www.linkedin.com/in/aeircee/",
+    rel: "me noopener noreferrer",
   },
   {
     title: "Doctor Codiey",
+    alt: "Doctor Codiey — Founded by Aryan Chaudhary",
     image: dccImg,
     bg: "#f6f1e8",
     link: "https://www.doctorcodiey.in/",
+    rel: "noopener noreferrer",
   },
 ];
 
@@ -120,12 +128,13 @@ export default function Social() {
               <a 
                 href={card.link}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel={card.rel}
+                aria-label={card.alt}
                 className="block w-[min(88vw,760px)] cursor-pointer transition-transform duration-300 hover:scale-[1.02]"
               >
                 <Image
                   src={card.image}
-                  alt={card.title}
+                  alt={card.alt}
                   priority={index === 0}
                   className="h-auto w-full select-none"
                 />
