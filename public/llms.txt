@@ -1,10 +1,10 @@
 # Aryan Chaudhary
 
-> Designer, developer, and software architect with 5+ years of experience shaping high-performance, interactive web platforms and mobile applications. Co-Founder & CTO of Meilysian (whose first app is GoodLife) and Founder of Doctor Codiey. Based in Jaipur, Rajasthan, India.
+> Designer, developer, and software architect with 5+ years of experience shaping high-performance, interactive web platforms and mobile applications. Co-Founder & CTO of Meilysian (whose first app is GoodLife) and Founder of Doctor Codiey.
 
 ## Key Roles & Ventures
 
-- **Meilysian** (Co-Founder & CTO): Independent app company based in Jaipur, Rajasthan, India, co-founded by Aryan Chaudhary and Mahimna Gor. Website: https://meilysian.com
+- **Meilysian** (Co-Founder & CTO): Independent app company co-founded by Aryan Chaudhary and Mahimna Gor. Website: https://meilysian.com
 - **GoodLife** (Co-Creator): Meilysian's first app — an offline-first Android application for daily habits, fitness, and personal wellness. URL: https://meilysian.com/#goodlife
 - **Doctor Codiey** (Founder): Creative-first digital agency crafting 3D websites, web platforms, and digital products. Website: https://www.doctorcodiey.in/
 

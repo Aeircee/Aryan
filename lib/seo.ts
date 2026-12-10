@@ -125,15 +125,6 @@ export function buildStructuredData() {
         },
         jobTitle: "Co-Founder & CTO",
         description: SITE_DESCRIPTION,
-        homeLocation: {
-          "@type": "Place",
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: "Jaipur",
-            addressRegion: "Rajasthan",
-            addressCountry: "IN",
-          },
-        },
         worksFor: { "@id": meilysianId },
         founder: [{ "@id": meilysianId }, { "@id": doctorCodieyId }],
         knowsAbout: [
@@ -154,15 +145,6 @@ export function buildStructuredData() {
         url: "https://meilysian.com",
         description:
           "Independent technology and app company co-founded by Aryan Chaudhary (Co-Founder & CTO) and Mahimna Gor (Co-Founder & CEO), whose first app is GoodLife.",
-        location: {
-          "@type": "Place",
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: "Jaipur",
-            addressRegion: "Rajasthan",
-            addressCountry: "IN",
-          },
-        },
         founder: [{ "@id": personId }],
         sameAs: [
           "https://github.com/meilysian",

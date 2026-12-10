@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     "Next.js Developer",
     "TypeScript",
     "3D Web Technologies",
-    "Jaipur Software Engineer",
+    "Software Engineer",
   ],
   authors: [{ name: PERSON_NAME, url: SITE_URL }],
   creator: PERSON_NAME,

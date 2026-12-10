@@ -11,7 +11,7 @@ export default function Footer() {
           </p>
           <p className="text-xs sm:text-sm text-white/50">
             Designer &amp; Developer · Co-Founder &amp; CTO, Meilysian (GoodLife) ·
-            Founder, Doctor Codiey · Jaipur, India
+            Founder, Doctor Codiey
           </p>
         </div>
 

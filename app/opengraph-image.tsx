@@ -33,7 +33,7 @@ export default function OpenGraphImage() {
             color: "rgba(255, 255, 255, 0.55)",
           }}
         >
-          Portfolio · Jaipur, India
+          Portfolio · Aryan Chaudhary
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
