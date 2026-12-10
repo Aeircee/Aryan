@@ -47,9 +47,9 @@ export const VERIFIED_PROFILES = [
   },
   {
     label: "Instagram",
-    href: "https://instagram.com/aryanchaudharydesign",
+    href: "https://www.instagram.com/aryanchaudharydesign/",
     rel: "me noopener noreferrer",
-    description: "Aryan Chaudhary on Instagram",
+    description: "Aryan Chaudhary on Instagram (@aryanchaudharydesign)",
   },
   {
     label: "Medium",
@@ -64,7 +64,7 @@ export const SAME_AS_URLS = [
   "https://www.linkedin.com/in/aeircee/",
   "https://youtube.com/@AryanChaudharyDesign",
   "https://behance.net/aryanchaudhary66",
-  "https://instagram.com/aryanchaudharydesign",
+  "https://www.instagram.com/aryanchaudharydesign/",
   "https://meilysian.com",
   "https://www.doctorcodiey.in/",
   "https://medium.com/meilysian",

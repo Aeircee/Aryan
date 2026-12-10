@@ -22,10 +22,11 @@ export default function ConnectWithMe() {
       >
         
         <a 
-          href="https://instagram.com/aryanchaudharydesign"
+          href="https://www.instagram.com/aryanchaudharydesign/"
           target="_blank"
           rel="me noopener noreferrer"
-          aria-label="Connect with Aryan Chaudhary on Instagram"
+          aria-label="Connect with Aryan Chaudhary on Instagram (@aryanchaudharydesign)"
+          title="Aryan Chaudhary on Instagram (@aryanchaudharydesign)"
           className="flex h-[160px] md:h-[180px] w-full items-center justify-center p-6 text-center"
         >
           <h2 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
