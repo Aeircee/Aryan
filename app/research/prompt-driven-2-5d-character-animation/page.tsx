@@ -19,8 +19,8 @@ import { SITE_URL } from "@/lib/seo";
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {
-  title: PAPER.title,
-  description: PAPER.abstract,
+  title: PAPER.shortTitle,
+  description: PAPER.seoDescription,
   keywords: [...PAPER.keywords],
   authors: [{ name: PAPER.author, url: SITE_URL }],
   alternates: {
@@ -29,8 +29,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: "article",
     url: PAPER.url,
-    title: PAPER.title,
-    description: PAPER.abstract,
+    title: `${PAPER.shortTitle} — ${PAPER.subtitle}`,
+    description: PAPER.seoDescription,
     publishedTime: PAPER.publishedDateTimestamp,
     authors: [PAPER.author],
     tags: [...PAPER.keywords],
@@ -39,8 +39,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: PAPER.title,
-    description: PAPER.abstract,
+    title: PAPER.shortTitle,
+    description: PAPER.seoDescription,
   },
   robots: {
     index: true,
@@ -60,6 +60,7 @@ export const metadata: Metadata = {
     citation_publication_date: PAPER.publishedDateHighwire,
     citation_online_date: PAPER.publishedDateHighwire,
     citation_pdf_url: PAPER.hostedPdfUrl,
+    citation_fulltext_html_url: PAPER.url,
     citation_abstract: PAPER.abstract,
     citation_doi: PAPER.doi,
     citation_keywords: PAPER.keywords.join("; "),
@@ -185,12 +186,20 @@ export default function ResearchPublicationPage() {
               </span>
             </div>
 
-            <h1
-              itemProp="headline"
-              className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-[1.18] text-white"
-            >
-              {PAPER.title}
-            </h1>
+            <div className="space-y-3">
+              <h1
+                itemProp="headline"
+                className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-[1.15] text-white"
+              >
+                {PAPER.shortTitle}
+              </h1>
+              <p
+                itemProp="alternativeHeadline"
+                className="text-base sm:text-lg md:text-xl font-normal leading-snug text-white/70"
+              >
+                {PAPER.subtitle}
+              </p>
+            </div>
 
             <div className="space-y-1.5 text-sm sm:text-base text-white/80">
               <p itemProp="author" itemScope itemType="https://schema.org/Person">

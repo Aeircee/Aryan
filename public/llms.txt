@@ -14,6 +14,12 @@
 - Native Mobile & Consumer App Architecture
 - UI/UX Design & Motion Engineering
 
+## Research & Preprints
+
+- **Prompt-Driven Orchestration of Single-Image 2.5D Character Animation for Web Interfaces** (Preprint, 2026, NIMS University): https://aryan-chaudhary-design.vercel.app/research/prompt-driven-2-5d-character-animation
+- **Direct PDF**: https://aryan-chaudhary-design.vercel.app/research/prompt-driven-2-5d-character-animation.pdf
+- **DOI**: https://doi.org/10.6084/m9.figshare.35305939
+
 ## Verified Official Profiles
 
 - Portfolio: https://aryan-chaudhary-design.vercel.app

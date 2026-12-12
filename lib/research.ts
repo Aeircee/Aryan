@@ -18,6 +18,8 @@ export const PAPER = {
     "Prompt-Driven Orchestration of Single-Image 2.5D Character Animation for Web Interfaces",
   subtitle:
     "A Prototype and Evaluation Framework for Automated Character Preparation and Cursor-Aware Interaction",
+  seoDescription:
+    "Preprint by Aryan Chaudhary (NIMS University, 2026). Proposes a prompt-driven workflow and paired evaluation framework for single-image 2.5D cursor-aware character animation in web interfaces. DOI: 10.6084/m9.figshare.35305939.",
   author: PERSON_NAME,
   affiliation: "NIMS University",
   department: "Artificial Intelligence and Machine Learning (AIML), NIMS University",
@@ -541,55 +543,85 @@ export const PAPER = {
 export function buildScholarlyArticleJsonLd() {
   return {
     "@context": "https://schema.org",
-    "@type": "ScholarlyArticle",
-    "@id": `${PAPER.url}#article`,
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": PAPER.url,
-    },
-    url: PAPER.url,
-    headline: PAPER.title,
-    name: PAPER.title,
-    abstract: PAPER.abstract,
-    author: {
-      "@type": "Person",
-      "@id": `${SITE_URL}/#person`,
-      name: PAPER.author,
-      url: SITE_URL,
-      affiliation: {
-        "@type": "CollegeOrUniversity",
-        name: PAPER.affiliation,
-      },
-    },
-    datePublished: PAPER.publishedDateIso,
-    inLanguage: PAPER.language,
-    isAccessibleForFree: true,
-    creativeWorkStatus: PAPER.publicationType,
-    genre: PAPER.publicationType,
-    keywords: [...PAPER.keywords],
-    identifier: {
-      "@type": "PropertyValue",
-      propertyID: "DOI",
-      value: PAPER.doi,
-    },
-    sameAs: [PAPER.doiUrl, PAPER.figshareRecordUrl],
-    publisher: {
-      "@type": "Organization",
-      name: PAPER.repository,
-      url: "https://figshare.com",
-    },
-    encoding: [
+    "@graph": [
       {
-        "@type": "MediaObject",
-        contentUrl: PAPER.hostedPdfUrl,
-        encodingFormat: "application/pdf",
-        name: PAPER.pdfFilename,
+        "@type": "ScholarlyArticle",
+        "@id": `${PAPER.url}#article`,
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": PAPER.url,
+        },
+        url: PAPER.url,
+        headline: PAPER.title,
+        alternativeHeadline: PAPER.shortTitle,
+        name: PAPER.title,
+        description: PAPER.seoDescription,
+        abstract: PAPER.abstract,
+        author: {
+          "@type": "Person",
+          "@id": `${SITE_URL}/#person`,
+          name: PAPER.author,
+          url: SITE_URL,
+          affiliation: {
+            "@type": "CollegeOrUniversity",
+            name: PAPER.affiliation,
+          },
+        },
+        datePublished: PAPER.publishedDateIso,
+        inLanguage: PAPER.language,
+        isAccessibleForFree: true,
+        creativeWorkStatus: PAPER.publicationType,
+        genre: PAPER.publicationType,
+        keywords: [...PAPER.keywords],
+        identifier: {
+          "@type": "PropertyValue",
+          propertyID: "DOI",
+          value: PAPER.doi,
+        },
+        sameAs: [PAPER.doiUrl, PAPER.figshareRecordUrl],
+        publisher: {
+          "@type": "Organization",
+          name: PAPER.repository,
+          url: "https://figshare.com",
+        },
+        encoding: [
+          {
+            "@type": "MediaObject",
+            contentUrl: PAPER.hostedPdfUrl,
+            encodingFormat: "application/pdf",
+            name: PAPER.pdfFilename,
+          },
+          {
+            "@type": "MediaObject",
+            contentUrl: PAPER.pdfUrl,
+            encodingFormat: "application/pdf",
+            name: PAPER.pdfFilename,
+          },
+        ],
       },
       {
-        "@type": "MediaObject",
-        contentUrl: PAPER.pdfUrl,
-        encodingFormat: "application/pdf",
-        name: PAPER.pdfFilename,
+        "@type": "BreadcrumbList",
+        "@id": `${PAPER.url}#breadcrumb`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: PERSON_NAME,
+            item: SITE_URL,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Research",
+            item: `${SITE_URL}${RESEARCH_INDEX_ROUTE}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: PAPER.shortTitle,
+            item: PAPER.url,
+          },
+        ],
       },
     ],
   };

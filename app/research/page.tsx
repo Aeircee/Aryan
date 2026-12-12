@@ -66,14 +66,19 @@ export default function ResearchIndexPage() {
             <span>{PAPER.affiliation}</span>
           </div>
 
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white leading-snug">
-            <Link
-              href={PAPER.route}
-              className="hover:underline underline-offset-4 decoration-white/40"
-            >
-              {PAPER.title}
-            </Link>
-          </h2>
+          <div className="space-y-1.5">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white leading-snug">
+              <Link
+                href={PAPER.route}
+                className="hover:underline underline-offset-4 decoration-white/40"
+              >
+                {PAPER.shortTitle}
+              </Link>
+            </h2>
+            <p className="text-sm sm:text-base text-white/65 leading-snug">
+              {PAPER.subtitle}
+            </p>
+          </div>
 
           <p className="text-sm leading-relaxed text-white/70">
             {PAPER.abstract}

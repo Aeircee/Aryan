@@ -125,6 +125,10 @@ export function buildStructuredData() {
         },
         jobTitle: "Co-Founder & CTO",
         description: SITE_DESCRIPTION,
+        affiliation: {
+          "@type": "CollegeOrUniversity",
+          name: "NIMS University",
+        },
         worksFor: { "@id": meilysianId },
         founder: [{ "@id": meilysianId }, { "@id": doctorCodieyId }],
         knowsAbout: [

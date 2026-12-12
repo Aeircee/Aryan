@@ -23,6 +23,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: PAPER.hostedPdfUrl,
+      lastModified: new Date(PAPER.publishedDateTimestamp),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
       url: `${SITE_URL}/bear`,
       lastModified: new Date(),
       changeFrequency: "monthly",

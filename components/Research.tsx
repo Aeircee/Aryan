@@ -46,15 +46,18 @@ export default function Research() {
             </span>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <h3 className="text-xl sm:text-2xl md:text-[1.65rem] font-bold tracking-tight leading-snug text-white">
               <Link
                 href={PAPER.route}
                 className="hover:underline decoration-white/40 underline-offset-4"
               >
-                {PAPER.title}
+                {PAPER.shortTitle}
               </Link>
             </h3>
+            <p className="text-sm sm:text-base text-white/70 leading-snug">
+              {PAPER.subtitle}
+            </p>
             <p className="text-sm text-white/55">
               {PAPER.author} · {PAPER.department} · DOI: {PAPER.doi}
             </p>
