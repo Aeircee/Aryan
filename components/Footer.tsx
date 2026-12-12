@@ -1,4 +1,6 @@
 import React from "react";
+import Link from "next/link";
+import { RESEARCH_ROUTE } from "@/lib/research";
 import { PERSON_NAME, VERIFIED_PROFILES } from "@/lib/seo";
 
 export default function Footer() {
@@ -19,6 +21,13 @@ export default function Footer() {
           aria-label="Verified Profiles and Ventures"
           className="flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-sm"
         >
+          <Link
+            href={RESEARCH_ROUTE}
+            title="Research Preprint: Prompt-Driven Orchestration of Single-Image 2.5D Character Animation for Web Interfaces"
+            className="text-white/75 font-medium transition-colors hover:text-white"
+          >
+            Research
+          </Link>
           {VERIFIED_PROFILES.map((profile) => (
             <a
               key={profile.label}
