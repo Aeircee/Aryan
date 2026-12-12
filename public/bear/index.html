@@ -11,10 +11,22 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20261212k" />
+  <link rel="stylesheet" href="styles.css?v=20261213a" />
 </head>
-<body>
-  <main class="hero" id="hero">
+<body style="background-color: #000000;">
+  <!-- Preloader Curtain Drawer (0% -> 100% until all 4K layers & WebGL textures are decoded) -->
+  <div class="loader-overlay" id="loader-overlay" role="status" aria-live="polite" aria-label="Loading Bear experience">
+    <div class="loader-inner">
+      <div class="loader-counter-wrap">
+        <span class="loader-percent" id="loader-percent">0</span><span class="loader-unit">%</span>
+      </div>
+    </div>
+    <div class="loader-track" aria-hidden="true">
+      <div class="loader-bar" id="loader-bar"></div>
+    </div>
+  </div>
+
+  <main class="hero is-loading" id="hero">
     <!-- Full-bleed studio backdrop -->
     <div class="hero-backdrop" aria-hidden="true">
       <img
@@ -174,7 +186,7 @@
     </div>
   </div>
 
-  <script src="character-rig.js?v=20261212b"></script>
-  <script src="app.js?v=20261212d"></script>
+  <script src="character-rig.js?v=20261213a"></script>
+  <script src="app.js?v=20261213a"></script>
 </body>
 </html>

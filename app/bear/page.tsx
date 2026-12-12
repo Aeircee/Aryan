@@ -30,11 +30,11 @@ export const metadata: Metadata = {
 
 export default function BearPage() {
   return (
-    <main className="fixed inset-0 h-dvh w-screen overflow-hidden bg-[#c2335c]">
+    <main className="fixed inset-0 h-dvh w-screen overflow-hidden bg-black">
       <iframe
         src="/bear/index.html"
         title="Bear — Series 01 Polar Archive"
-        className="block h-full w-full border-0 bg-[#c2335c]"
+        className="block h-full w-full border-0 bg-black"
         allow="fullscreen"
       />
     </main>

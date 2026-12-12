@@ -270,6 +270,8 @@
       this.domFallbackEl = options.domFallbackEl;
       this.errorFallbackEl = options.errorFallbackEl;
       this.bodyImgEl = options.bodyImgEl;
+      this.onProgress = typeof options.onProgress === "function" ? options.onProgress : null;
+      this.onReady = typeof options.onReady === "function" ? options.onReady : null;
 
       this.manifest = null;
       this.mode = "init"; // "webgl" | "dom" | "static"
@@ -422,19 +424,27 @@
         this.bodyImgEl.addEventListener("error", this._onBodyError);
       }
 
+      const emitProgress = (ratio) => {
+        if (this.onProgress) this.onProgress(clamp(ratio, 0, 1));
+      };
+
       try {
         const resp = await fetch("bear_assets/asset_manifest.json?v=" + ASSET_VERSION);
         if (!resp.ok) throw new Error("Manifest HTTP " + resp.status);
         this.manifest = await resp.json();
+        emitProgress(0.08);
       } catch (err) {
         console.warn("Manifest load failed, switching to static fallback:", err);
         this._activateStaticFallback();
+        emitProgress(1);
+        if (this.onReady) this.onReady();
         return;
       }
 
-      const webglOk = await this._initWebGL();
+      const webglOk = await this._initWebGL(emitProgress);
       if (!webglOk) {
         this._activateDomFallback();
+        emitProgress(1);
       }
 
       if (this.reducedMotion) {
@@ -443,9 +453,12 @@
         this.lastTime = performance.now();
         this._startLoop();
       }
+
+      emitProgress(1);
+      if (this.onReady) this.onReady();
     }
 
-    async _initWebGL() {
+    async _initWebGL(emitProgress) {
       if (!this.canvasEl) return false;
       const gl =
         this.canvasEl.getContext("webgl", {
@@ -461,11 +474,6 @@
         });
 
       if (!gl) return false;
-
-      if (this.bodyImgEl) {
-        this._onBodyError = () => this._activateStaticFallback();
-        this.bodyImgEl.addEventListener("error", this._onBodyError);
-      }
 
       try {
         this.gl = gl;
@@ -492,7 +500,18 @@
         };
 
         const entries = Object.entries(layerFiles);
-        const images = await Promise.all(entries.map(([, src]) => loadImage(src)));
+        let loadedCount = 0;
+        const images = await Promise.all(
+          entries.map(([, src]) =>
+            loadImage(src).then((img) => {
+              loadedCount += 1;
+              if (emitProgress) {
+                emitProgress(0.08 + (loadedCount / entries.length) * 0.78);
+              }
+              return img;
+            })
+          )
+        );
 
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
         gl.enable(gl.BLEND);
@@ -509,6 +528,7 @@
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imgData);
           this.textures[key] = tex;
         });
+        if (emitProgress) emitProgress(0.96);
 
         this.texelSize = [1 / texW, 1 / texH];
 
