@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bear — Editorial Studio Character</title>
+  <meta name="description" content="Cold stare, warm knit. Meet Bear — an interactive studio portrait." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css?v=20261212k" />
+</head>
+<body>
+  <main class="hero" id="hero">
+    <!-- Full-bleed studio backdrop -->
+    <div class="hero-backdrop" aria-hidden="true">
+      <img
+        src="bear_assets/background.png?v=20261212b"
+        alt=""
+        class="hero-backdrop-img"
+        decoding="async"
+        fetchpriority="high"
+      />
+    </div>
+
+    <!-- Top Navigation -->
+    <header class="top-nav" role="banner">
+      <div class="nav-left">
+        <span class="live-clock" id="live-clock" aria-live="off">--:-- --</span>
+      </div>
+
+      <nav class="nav-center" aria-label="Primary navigation">
+        <a href="#hero" class="nav-link is-active" data-nav="home">Home</a>
+        <button type="button" class="nav-link" data-modal-open="about-modal">About</button>
+      </nav>
+
+      <div class="nav-right" aria-hidden="true"></div>
+    </header>
+
+    <!-- Interactive Character Stage -->
+    <section
+      class="character-stage"
+      id="character-stage"
+      aria-label="Interactive portrait of Bear. Move pointer to turn head and track eyes, click or tap to blink."
+    >
+      <div class="rig-breath-group" id="rig-breath-group">
+        <!-- Static torso/shoulders welded to bottom edge inside unified breathing group -->
+        <img
+          src="bear_assets/character_body.png?v=20261212b"
+          alt=""
+          class="rig-layer rig-body"
+          id="rig-body"
+          decoding="async"
+          draggable="false"
+        />
+
+        <!-- WebGL sculpted head/neck/eyes canvas -->
+        <canvas
+          class="rig-webgl"
+          id="rig-webgl"
+          aria-hidden="true"
+        ></canvas>
+
+        <!-- DOM / No-WebGL fallback stack (hidden automatically when WebGL is active) -->
+        <div class="rig-dom-fallback" id="rig-dom-fallback" aria-hidden="true">
+          <img src="bear_assets/character_neck.png?v=20261212a" alt="" class="rig-layer rig-neck" draggable="false" />
+          <img src="bear_assets/eye_left_base.png?v=20261212a" alt="" class="rig-layer" draggable="false" />
+          <img src="bear_assets/eye_right_base.png?v=20261212a" alt="" class="rig-layer" draggable="false" />
+          <img src="bear_assets/iris_left.png?v=20261212a" alt="" class="rig-layer rig-iris-left" draggable="false" />
+          <img src="bear_assets/iris_right.png?v=20261212a" alt="" class="rig-layer rig-iris-right" draggable="false" />
+          <img src="bear_assets/eyelid_left_upper.png?v=20261212a" alt="" class="rig-layer rig-lid-left-upper" draggable="false" />
+          <img src="bear_assets/eyelid_right_upper.png?v=20261212a" alt="" class="rig-layer rig-lid-right-upper" draggable="false" />
+          <img src="bear_assets/blink_left.png?v=20261212a" alt="" class="rig-layer rig-blink-left" draggable="false" />
+          <img src="bear_assets/blink_right.png?v=20261212a" alt="" class="rig-layer rig-blink-right" draggable="false" />
+          <img src="bear_assets/character_head.png?v=20261212a" alt="" class="rig-layer rig-head" draggable="false" />
+        </div>
+
+        <!-- Strictly error fallback only -->
+        <img
+          src="bear_assets/character_full.png?v=20261212b"
+          alt="Bear wearing a charcoal knit balaclava"
+          class="rig-error-fallback"
+          id="rig-error-fallback"
+          style="display: none;"
+          draggable="false"
+        />
+      </div>
+    </section>
+
+    <!-- Bottom Dark Legibility Scrim -->
+    <div class="hero-scrim" aria-hidden="true"></div>
+
+    <!-- Bottom Foreground Editorial Copy -->
+    <div class="hero-editorial">
+      <div class="editorial-left">
+        <div class="hero-eyebrow-stack">
+          <span class="hero-series">Series 01</span>
+          <span class="hero-archive">Polar Archive</span>
+        </div>
+        <h1 class="hero-headline">
+          <span>Meet the</span>
+          <span>heavy knit</span>
+          <span>Bear.</span>
+        </h1>
+      </div>
+
+      <div class="editorial-right">
+        <p class="hero-story">
+          <span>Thick charcoal wool pulled low against the chill.</span>
+          <span>A steady, unimpressed gaze that refuses to blink first.</span>
+          <span>Quiet grit wrapped in warm fur and sharp attitude.</span>
+        </p>
+        <a
+          href="https://www.instagram.com/aryanchaudharydesign/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cta-pill hero-cta"
+          id="meet-bear-cta"
+        >
+          MEET YOUR BEAR
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- About Modal -->
+  <div class="modal-backdrop" id="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title" hidden>
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-modal-close aria-label="Close About dialog">&times;</button>
+      <span class="eyebrow-pill modal-eyebrow">CHARACTER DOSSIER</span>
+      <h2 class="modal-title" id="about-title">Bear — Series 01</h2>
+      <p class="modal-body">
+        Born out of sub-zero stillness and deadpan studio poise, Bear wears his heavy charcoal knit like armor.
+        Every glance is deliberate, unhurried, and unapologetically grounded.
+      </p>
+      <p class="modal-body">
+        Move your cursor or finger across the frame to test his attention. Click or tap directly on Bear to catch a slow, deliberate blink.
+      </p>
+      <div class="modal-actions">
+        <a
+          href="https://www.instagram.com/aryanchaudharydesign/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cta-pill"
+        >
+          INSTAGRAM @ARYANCHAUDHARYDESIGN
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Modal -->
+  <div class="modal-backdrop" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contact-title" hidden>
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-modal-close aria-label="Close Contact dialog">&times;</button>
+      <span class="eyebrow-pill modal-eyebrow">STUDIO INQUIRIES</span>
+      <h2 class="modal-title" id="contact-title">Contact</h2>
+      <p class="modal-body">
+        Crafted by Aryan Chaudhary. For creative direction, character collaborations, or editorial commissions, reach out directly.
+      </p>
+      <div class="modal-actions">
+        <a
+          href="https://www.instagram.com/aryanchaudharydesign/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cta-pill"
+        >
+          INSTAGRAM @ARYANCHAUDHARYDESIGN
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="character-rig.js?v=20261212b"></script>
+  <script src="app.js?v=20261212d"></script>
+</body>
+</html>

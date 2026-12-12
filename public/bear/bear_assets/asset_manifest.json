@@ -1,0 +1,656 @@
+{
+  "character": "bear",
+  "archetype": "grumpy balaclava polar bear",
+  "canvasSize": {
+    "width": 3840,
+    "height": 2160
+  },
+  "coordinateConvention": "screen-left / screen-right",
+  "sourceFraming": {
+    "sourceWidth": 1024,
+    "sourceHeight": 576,
+    "scale": 3.375,
+    "xOffset": 199,
+    "yOffset": 216,
+    "headroomPx": 270.0
+  },
+  "pivots": {
+    "headPivot": {
+      "x": 1920.0,
+      "y": 1289.25
+    },
+    "neckBasePivot": {
+      "x": 1920.0,
+      "y": 1515.38
+    },
+    "bodyBreathingOrigin": {
+      "x": 1920.0,
+      "y": 2160.0
+    }
+  },
+  "eyes": {
+    "left": {
+      "restIrisCenter": {
+        "x": 1840.9,
+        "y": 765.31
+      },
+      "irisRadius": 18.9,
+      "socketCenter": {
+        "x": 1800.47,
+        "y": 768.52
+      },
+      "socketBoundingBox": {
+        "x": 1716,
+        "y": 719,
+        "width": 178,
+        "height": 98
+      },
+      "travelBounds": {
+        "minX": -114.51,
+        "maxX": 41.7,
+        "minY": -39.7,
+        "maxY": 40.29,
+        "rx": 41.7,
+        "ry": 39.7
+      },
+      "lashCreasePolygon": [
+        [
+          1708.0,
+          784.0
+        ],
+        [
+          1732.1,
+          787.0
+        ],
+        [
+          1756.2,
+          790.0
+        ],
+        [
+          1780.4,
+          792.0
+        ],
+        [
+          1804.5,
+          792.0
+        ],
+        [
+          1828.6,
+          791.0
+        ],
+        [
+          1852.8,
+          790.0
+        ],
+        [
+          1876.9,
+          786.0
+        ],
+        [
+          1901.0,
+          782.0
+        ]
+      ]
+    },
+    "right": {
+      "restIrisCenter": {
+        "x": 2025.01,
+        "y": 763.7
+      },
+      "irisRadius": 18.9,
+      "socketCenter": {
+        "x": 2072.57,
+        "y": 776.44
+      },
+      "socketBoundingBox": {
+        "x": 1981,
+        "y": 729,
+        "width": 173,
+        "height": 98
+      },
+      "travelBounds": {
+        "minX": -33.61,
+        "maxX": 117.6,
+        "minY": -28.08,
+        "maxY": 51.91,
+        "rx": 33.61,
+        "ry": 28.08
+      },
+      "lashCreasePolygon": [
+        [
+          1973.0,
+          790.0
+        ],
+        [
+          1996.5,
+          794.0
+        ],
+        [
+          2020.0,
+          798.0
+        ],
+        [
+          2043.5,
+          799.0
+        ],
+        [
+          2067.0,
+          800.0
+        ],
+        [
+          2090.5,
+          800.0
+        ],
+        [
+          2114.0,
+          798.0
+        ],
+        [
+          2137.5,
+          795.0
+        ],
+        [
+          2161.0,
+          792.0
+        ]
+      ]
+    }
+  },
+  "yawBounds": {
+    "minDeg": -15.0,
+    "maxDeg": 15.0,
+    "pitchMinDeg": -4.5,
+    "pitchMaxDeg": 4.5
+  },
+  "reconstructedAreas": [
+    "16:9 4K studio backdrop outpaint & silhouette removal (background.png)",
+    "Smooth behind-neck furry collarbone top bridge (character_body.png)",
+    "Knit collar/neck overlap behind muzzle and jaw with lateral feathering (character_neck.png)",
+    "Clean transparent eye-socket apertures without mask hacks (character_head.png)",
+    "Iris-removed sclera with 16px behind-rim padding (eye_left_base.png, eye_right_base.png)",
+    "Full 360-degree glossy pupils with specular catchlights (iris_left.png, iris_right.png)",
+    "Matched dark-knit upper/lower eyelids & curved closed-lash crease blinks (eyelid_*.png, blink_*.png)"
+  ],
+  "layers": [
+    {
+      "zIndex": 0,
+      "name": "background",
+      "file": "background.png",
+      "defaultVisible": true,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 0,
+        "y": 0,
+        "width": 3840,
+        "height": 2160
+      },
+      "transformOrigin": {
+        "x": 1920.0,
+        "y": 1080.0
+      }
+    },
+    {
+      "zIndex": 1,
+      "name": "character_full",
+      "file": "character_full.png",
+      "defaultVisible": false,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 824,
+        "y": 268,
+        "width": 2148,
+        "height": 1892
+      },
+      "transformOrigin": {
+        "x": 1920.0,
+        "y": 2160.0
+      }
+    },
+    {
+      "zIndex": 2,
+      "name": "character_body",
+      "file": "character_body.png",
+      "defaultVisible": true,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 824,
+        "y": 377,
+        "width": 2148,
+        "height": 1783
+      },
+      "transformOrigin": {
+        "x": 1920.0,
+        "y": 2160.0
+      }
+    },
+    {
+      "zIndex": 3,
+      "name": "character_neck",
+      "file": "character_neck.png",
+      "defaultVisible": true,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 1415,
+        "y": 1156,
+        "width": 1002,
+        "height": 401
+      },
+      "transformOrigin": {
+        "x": 1920.0,
+        "y": 1515.38
+      }
+    },
+    {
+      "zIndex": 4,
+      "name": "eye_left_base",
+      "file": "eye_left_base.png",
+      "defaultVisible": true,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 1693,
+        "y": 696,
+        "width": 224,
+        "height": 144
+      },
+      "transformOrigin": {
+        "x": 1800.47,
+        "y": 768.52
+      }
+    },
+    {
+      "zIndex": 5,
+      "name": "eye_right_base",
+      "file": "eye_right_base.png",
+      "defaultVisible": true,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 1958,
+        "y": 706,
+        "width": 219,
+        "height": 144
+      },
+      "transformOrigin": {
+        "x": 2072.57,
+        "y": 776.44
+      }
+    },
+    {
+      "zIndex": 6,
+      "name": "iris_left",
+      "file": "iris_left.png",
+      "defaultVisible": true,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 1821,
+        "y": 746,
+        "width": 40,
+        "height": 40
+      },
+      "transformOrigin": {
+        "x": 1840.9,
+        "y": 765.31
+      }
+    },
+    {
+      "zIndex": 7,
+      "name": "iris_right",
+      "file": "iris_right.png",
+      "defaultVisible": true,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 2005,
+        "y": 744,
+        "width": 41,
+        "height": 40
+      },
+      "transformOrigin": {
+        "x": 2025.01,
+        "y": 763.7
+      }
+    },
+    {
+      "zIndex": 8,
+      "name": "eyelid_left_lower",
+      "file": "eyelid_left_lower.png",
+      "defaultVisible": true,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 1694,
+        "y": 781,
+        "width": 225,
+        "height": 62
+      },
+      "transformOrigin": {
+        "x": 1800.47,
+        "y": 768.52
+      }
+    },
+    {
+      "zIndex": 9,
+      "name": "eyelid_right_lower",
+      "file": "eyelid_right_lower.png",
+      "defaultVisible": true,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 1961,
+        "y": 789,
+        "width": 217,
+        "height": 64
+      },
+      "transformOrigin": {
+        "x": 2072.57,
+        "y": 776.44
+      }
+    },
+    {
+      "zIndex": 10,
+      "name": "eyelid_left_upper",
+      "file": "eyelid_left_upper.png",
+      "defaultVisible": true,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 1690,
+        "y": 693,
+        "width": 230,
+        "height": 102
+      },
+      "transformOrigin": {
+        "x": 1800.47,
+        "y": 768.52
+      }
+    },
+    {
+      "zIndex": 11,
+      "name": "eyelid_right_upper",
+      "file": "eyelid_right_upper.png",
+      "defaultVisible": true,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 1955,
+        "y": 703,
+        "width": 225,
+        "height": 100
+      },
+      "transformOrigin": {
+        "x": 2072.57,
+        "y": 776.44
+      }
+    },
+    {
+      "zIndex": 12,
+      "name": "eyelid_left",
+      "file": "eyelid_left.png",
+      "defaultVisible": false,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 1693,
+        "y": 696,
+        "width": 224,
+        "height": 144
+      },
+      "transformOrigin": {
+        "x": 1800.47,
+        "y": 768.52
+      }
+    },
+    {
+      "zIndex": 13,
+      "name": "eyelid_right",
+      "file": "eyelid_right.png",
+      "defaultVisible": false,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 1958,
+        "y": 706,
+        "width": 219,
+        "height": 144
+      },
+      "transformOrigin": {
+        "x": 2072.57,
+        "y": 776.44
+      }
+    },
+    {
+      "zIndex": 14,
+      "name": "blink_left",
+      "file": "blink_left.png",
+      "defaultVisible": false,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 1690,
+        "y": 693,
+        "width": 230,
+        "height": 150
+      },
+      "transformOrigin": {
+        "x": 1800.47,
+        "y": 768.52
+      }
+    },
+    {
+      "zIndex": 15,
+      "name": "blink_right",
+      "file": "blink_right.png",
+      "defaultVisible": false,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 1955,
+        "y": 703,
+        "width": 225,
+        "height": 150
+      },
+      "transformOrigin": {
+        "x": 2072.57,
+        "y": 776.44
+      }
+    },
+    {
+      "zIndex": 16,
+      "name": "character_head",
+      "file": "character_head.png",
+      "defaultVisible": true,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 1404,
+        "y": 268,
+        "width": 1029,
+        "height": 1232
+      },
+      "transformOrigin": {
+        "x": 1920.0,
+        "y": 1289.25
+      }
+    },
+    {
+      "zIndex": 17,
+      "name": "character_yaw_m15",
+      "file": "character_yaw_m15.png",
+      "defaultVisible": false,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 824,
+        "y": 265,
+        "width": 2148,
+        "height": 1895
+      },
+      "transformOrigin": {
+        "x": 1920.0,
+        "y": 2160.0
+      }
+    },
+    {
+      "zIndex": 18,
+      "name": "character_yaw_m10",
+      "file": "character_yaw_m10.png",
+      "defaultVisible": false,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 824,
+        "y": 267,
+        "width": 2148,
+        "height": 1893
+      },
+      "transformOrigin": {
+        "x": 1920.0,
+        "y": 2160.0
+      }
+    },
+    {
+      "zIndex": 19,
+      "name": "character_yaw_m5",
+      "file": "character_yaw_m5.png",
+      "defaultVisible": false,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 824,
+        "y": 269,
+        "width": 2148,
+        "height": 1891
+      },
+      "transformOrigin": {
+        "x": 1920.0,
+        "y": 2160.0
+      }
+    },
+    {
+      "zIndex": 20,
+      "name": "character_yaw_0",
+      "file": "character_yaw_0.png",
+      "defaultVisible": false,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 824,
+        "y": 268,
+        "width": 2148,
+        "height": 1892
+      },
+      "transformOrigin": {
+        "x": 1920.0,
+        "y": 2160.0
+      }
+    },
+    {
+      "zIndex": 21,
+      "name": "character_yaw_p5",
+      "file": "character_yaw_p5.png",
+      "defaultVisible": false,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 824,
+        "y": 266,
+        "width": 2148,
+        "height": 1894
+      },
+      "transformOrigin": {
+        "x": 1920.0,
+        "y": 2160.0
+      }
+    },
+    {
+      "zIndex": 22,
+      "name": "character_yaw_p10",
+      "file": "character_yaw_p10.png",
+      "defaultVisible": false,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 824,
+        "y": 263,
+        "width": 2148,
+        "height": 1897
+      },
+      "transformOrigin": {
+        "x": 1920.0,
+        "y": 2160.0
+      }
+    },
+    {
+      "zIndex": 23,
+      "name": "character_yaw_p15",
+      "file": "character_yaw_p15.png",
+      "defaultVisible": false,
+      "canvasSize": {
+        "width": 3840,
+        "height": 2160
+      },
+      "contentBoundingBox": {
+        "x": 824,
+        "y": 261,
+        "width": 2148,
+        "height": 1899
+      },
+      "transformOrigin": {
+        "x": 1920.0,
+        "y": 2160.0
+      }
+    }
+  ]
+}
