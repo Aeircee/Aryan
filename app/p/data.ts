@@ -1,3 +1,5 @@
+import { ASTRA_BUILD_GUIDE, type GuideDocument } from "./guideData";
+
 export interface PromptItem {
   label: string;
   content: string;
@@ -7,6 +9,20 @@ export interface PromptSet {
   title: string;
   items: PromptItem[];
 }
+
+export type PromptPageEntry =
+  | {
+      kind: "prompts";
+      title: string;
+      description: string;
+      items: PromptItem[];
+    }
+  | {
+      kind: "guide";
+      metaTitle: string;
+      description: string;
+      guide: GuideDocument;
+    };
 
 export const PROMPT_SETS: Record<string, PromptSet> = {
   "1": {
@@ -42,5 +58,21 @@ Requirements:
 4. Serve the website on localhost and verify it in the browser.`,
       },
     ],
+  },
+};
+
+export const PROMPT_PAGES: Record<string, PromptPageEntry> = {
+  "1": {
+    kind: "prompts",
+    title: PROMPT_SETS["1"].title,
+    description: "Prompts collection #1",
+    items: PROMPT_SETS["1"].items,
+  },
+  "2": {
+    kind: "guide",
+    metaTitle: "Astra Build Guide — Aryan Chaudhary Design",
+    description:
+      "How to build with GPT-6.3 Astra — setup, persistent mode, prompt templates, and rules by Aryan Chaudhary Design.",
+    guide: ASTRA_BUILD_GUIDE,
   },
 };

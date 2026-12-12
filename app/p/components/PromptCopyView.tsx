@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Copy } from "lucide-react";
 import type { PromptItem } from "../data";
+import { copyText } from "../lib/copyText";
 import styles from "./PromptCopyView.module.css";
 
 interface PromptCopyViewProps {
@@ -12,27 +13,6 @@ interface PromptCopyViewProps {
 }
 
 const HIG_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
-async function copyText(text: string) {
-  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return;
-    } catch {
-      // Fallback below for restricted clipboard contexts
-    }
-  }
-
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.setAttribute("readonly", "");
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  document.body.appendChild(textarea);
-  textarea.select();
-  document.execCommand("copy");
-  document.body.removeChild(textarea);
-}
 
 export default function PromptCopyView({ title, items }: PromptCopyViewProps) {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);

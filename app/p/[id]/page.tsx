@@ -1,39 +1,65 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import AstraGuideView from "../components/AstraGuideView";
 import PromptCopyView from "../components/PromptCopyView";
-import { PROMPT_SETS } from "../data";
+import { PROMPT_PAGES } from "../data";
 
 interface PromptPageProps {
   params: Promise<{ id: string }>;
 }
 
 export function generateStaticParams() {
-  return Object.keys(PROMPT_SETS).map((id) => ({ id }));
+  return Object.keys(PROMPT_PAGES).map((id) => ({ id }));
 }
 
 export async function generateMetadata({
   params,
 }: PromptPageProps): Promise<Metadata> {
   const { id } = await params;
-  const promptSet = PROMPT_SETS[id];
+  const entry = PROMPT_PAGES[id];
 
-  if (!promptSet) {
+  if (!entry) {
     return { title: "Not Found — Aryan Chaudhary" };
   }
 
+  if (entry.kind === "guide") {
+    return {
+      title: { absolute: entry.metaTitle },
+      description: entry.description,
+      alternates: {
+        canonical: `/p/${id}`,
+      },
+      openGraph: {
+        type: "article",
+        title: entry.metaTitle,
+        description: entry.description,
+        url: `/p/${id}`,
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: entry.metaTitle,
+        description: entry.description,
+      },
+    };
+  }
+
   return {
-    title: `${promptSet.title} #${id} — Aryan Chaudhary`,
-    description: `${promptSet.title} collection #${id}`,
+    title: `${entry.title} #${id} — Aryan Chaudhary`,
+    description: entry.description,
   };
 }
 
 export default async function PromptIdPage({ params }: PromptPageProps) {
   const { id } = await params;
-  const promptSet = PROMPT_SETS[id];
+  const entry = PROMPT_PAGES[id];
 
-  if (!promptSet) {
+  if (!entry) {
     notFound();
   }
 
-  return <PromptCopyView title={promptSet.title} items={promptSet.items} />;
+  if (entry.kind === "guide") {
+    return <AstraGuideView guide={entry.guide} />;
+  }
+
+  return <PromptCopyView title={entry.title} items={entry.items} />;
 }
