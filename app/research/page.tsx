@@ -89,13 +89,23 @@ export default function ResearchIndexPage() {
             </Link>
 
             <a
+              href={PAPER.hostedPdfRoute}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-4 py-2 text-xs sm:text-sm text-white hover:border-white/45 transition-colors"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Direct PDF</span>
+            </a>
+
+            <a
               href={PAPER.pdfUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-xs sm:text-sm text-white/85 hover:border-white/40 hover:text-white transition-colors"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>PDF</span>
+              <span>Figshare PDF</span>
             </a>
 
             <a

@@ -74,13 +74,23 @@ export default function Research() {
             </Link>
 
             <a
+              href={PAPER.hostedPdfRoute}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/[0.05] px-4 py-2.5 text-xs sm:text-sm font-medium text-white transition-colors hover:border-white/45 hover:bg-white/[0.1]"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Direct PDF</span>
+            </a>
+
+            <a
               href={PAPER.pdfUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-4 py-2.5 text-xs sm:text-sm font-medium text-white/85 transition-colors hover:border-white/40 hover:text-white"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Download PDF</span>
+              <span>Download PDF (Figshare)</span>
             </a>
 
             <a
