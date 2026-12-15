@@ -63,7 +63,7 @@ Requirements:
     title: "Prompts",
     items: [
       {
-        label: "Character Rig & Hero",
+        label: "Hulk's Day",
         content: `I am uploading a character image. End-to-end — without redesigning, re-posing, restyling, or changing the character's likeness, lighting, shadows, or surface detail — transform this character into:
 (A) a 4K 16:9 enhanced hero master frame,
 (B) a complete flat animation-ready 2D/3D layered asset package + ZIP archive, and
