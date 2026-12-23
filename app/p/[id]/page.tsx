@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AstraGuideView from "../components/AstraGuideView";
+import DownloadView from "../components/DownloadView";
 import PromptCopyView from "../components/PromptCopyView";
 import { PROMPT_PAGES } from "../data";
 
@@ -22,7 +23,7 @@ export async function generateMetadata({
     return { title: "Not Found — Aryan Chaudhary" };
   }
 
-  if (entry.kind === "guide") {
+  if (entry.kind === "guide" || entry.kind === "download") {
     return {
       title: { absolute: entry.metaTitle },
       description: entry.description,
@@ -59,6 +60,19 @@ export default async function PromptIdPage({ params }: PromptPageProps) {
 
   if (entry.kind === "guide") {
     return <AstraGuideView guide={entry.guide} />;
+  }
+
+  if (entry.kind === "download") {
+    return (
+      <DownloadView
+        title={entry.title}
+        subtitle={entry.subtitle}
+        meta={entry.meta}
+        buttonLabel={entry.buttonLabel}
+        href={entry.href}
+        fileName={entry.fileName}
+      />
+    );
   }
 
   return <PromptCopyView title={entry.title} items={entry.items} />;

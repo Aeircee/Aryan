@@ -22,6 +22,17 @@ export type PromptPageEntry =
       metaTitle: string;
       description: string;
       guide: GuideDocument;
+    }
+  | {
+      kind: "download";
+      metaTitle: string;
+      description: string;
+      title: string;
+      subtitle: string;
+      meta: string;
+      buttonLabel: string;
+      href: string;
+      fileName: string;
     };
 
 export const PROMPT_SETS: Record<string, PromptSet> = {
@@ -170,5 +181,17 @@ export const PROMPT_PAGES: Record<string, PromptPageEntry> = {
     title: PROMPT_SETS["3"].title,
     description: "Prompts collection #3",
     items: PROMPT_SETS["3"].items,
+  },
+  "4": {
+    kind: "download",
+    metaTitle: "Meridian Drive — Field Guide | Aryan Chaudhary",
+    description:
+      "Download the Meridian Drive 3D Web Game Field Guide (PDF, 43 pages).",
+    title: "Meridian Drive",
+    subtitle: "3D Web Game · Field Guide",
+    meta: "PDF · 43 pages · 1.4 MB",
+    buttonLabel: "Download PDF",
+    href: "/guides/Meridian-Drive-Build-Guide.pdf",
+    fileName: "Meridian-Drive-Build-Guide.pdf",
   },
 };
