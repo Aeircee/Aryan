@@ -35,17 +35,9 @@ export type PromptPageEntry =
       fileName: string;
     };
 
-export const PROMPT_SETS: Record<string, PromptSet> = {
-  "1": {
-    title: "Prompts",
-    items: [
-      {
-        label: "Video Generation",
-        content: `Keep the background and model 100% exactly the same. Just close the character’s mouth and give them a normal, cute smile. The character should slowly look in four directions, as if following the cursor.`,
-      },
-      {
-        label: "Website Builder",
-        content: `Create a single-page, full-viewport (100dvh) hero homepage matching the layout of the reference image, using SF Pro Display typography and a clean black-and-white UI over the looping video in this folder.
+const CHARACTER_VIDEO_PROMPT = `Keep the background and model 100% exactly the same. Just close the character’s mouth and give them a normal, cute smile. The character should slowly look in four directions, as if following the cursor.`;
+
+const WEBSITE_BUILDER_PROMPT = `Create a single-page, full-viewport (100dvh) hero homepage matching the layout of the reference image, using SF Pro Display typography and a clean black-and-white UI over the looping video in this folder.
 
 Requirements:
 1. Background Video (Seamless Ping-Pong Loop):
@@ -66,7 +58,32 @@ Requirements:
      \`MEET DINO.\`
    - Bottom-right: Short 3-line Dino description (\`Fluffy fur, tiny teeth, and a curious gaze ready to brighten up your screen all day.\`) above a white pill button \`MEET YOUR DINO\`.
 
-4. Serve the website on localhost and verify it in the browser.`,
+4. Serve the website on localhost and verify it in the browser.`;
+
+export const PROMPT_SETS: Record<string, PromptSet> = {
+  "1": {
+    title: "Prompts",
+    items: [
+      {
+        label: "Video Generation",
+        content: CHARACTER_VIDEO_PROMPT,
+      },
+      {
+        label: "Website Builder",
+        content: WEBSITE_BUILDER_PROMPT,
+      },
+    ],
+  },
+  "5": {
+    title: "Prompts",
+    items: [
+      {
+        label: "Santa's Prompt",
+        content: CHARACTER_VIDEO_PROMPT,
+      },
+      {
+        label: "Website Builder",
+        content: WEBSITE_BUILDER_PROMPT,
       },
     ],
   },
@@ -193,5 +210,11 @@ export const PROMPT_PAGES: Record<string, PromptPageEntry> = {
     buttonLabel: "Download PDF",
     href: "/guides/Meridian-Drive-Build-Guide.pdf",
     fileName: "Meridian-Drive-Build-Guide.pdf",
+  },
+  "5": {
+    kind: "prompts",
+    title: PROMPT_SETS["5"].title,
+    description: "Prompts collection #5",
+    items: PROMPT_SETS["5"].items,
   },
 };
