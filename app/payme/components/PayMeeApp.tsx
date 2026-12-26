@@ -1,24 +1,14 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { AlertTriangle, History, QrCode, User } from "lucide-react";
-import type { PayMeeRecord, PayMeeTab, ThemePreference } from "../lib/types";
+import type { PayMeeRecord, PayMeeTab } from "../lib/types";
 import {
-  loadDefaultPayee,
   loadDefaultUpi,
   loadHistory,
-  loadThemePreference,
-  saveDefaultPayee,
   saveDefaultUpi,
   saveHistory,
-  saveThemePreference,
 } from "../lib/storage";
 import { createPayMeeRecord, validateAmount, validateUpiId } from "../lib/upi";
 import { DetailsSheet } from "./DetailsSheet";
@@ -33,25 +23,9 @@ const BOTTOM_TABS: { id: PayMeeTab; label: string; icon: typeof QrCode }[] = [
   { id: "settings", label: "Profile", icon: User },
 ];
 
-function subscribeSystemTheme(callback: () => void): () => void {
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
-}
-
-function getSystemThemeSnapshot(): boolean {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches;
-}
-
-function getServerSystemThemeSnapshot(): boolean {
-  return false;
-}
-
 export function PayMeeApp() {
   const [activeTab, setActiveTab] = useState<PayMeeTab>("generate");
   const [upiId, setUpiId] = useState("");
-  const [payeeName, setPayeeName] = useState("");
-  const [note, setNote] = useState("");
   const [amount, setAmount] = useState("0");
   const [amountError, setAmountError] = useState<string | null>(null);
 
@@ -61,16 +35,9 @@ export function PayMeeApp() {
   const [activeRecord, setActiveRecord] = useState<PayMeeRecord | null>(null);
   const [isFromHistory, setIsFromHistory] = useState(false);
 
+  // Only explicitly confirmed completed payments are stored in history
   const [history, setHistory] = useState<PayMeeRecord[]>([]);
   const [storageWarning, setStorageWarning] = useState<string | null>(null);
-
-  const [themePreference, setThemePreference] =
-    useState<ThemePreference>("system");
-  const systemPrefersDark = useSyncExternalStore(
-    subscribeSystemTheme,
-    getSystemThemeSnapshot,
-    getServerSystemThemeSnapshot
-  );
 
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -85,8 +52,6 @@ export function PayMeeApp() {
         setStorageWarning(historyResult.error);
       }
       setUpiId(loadDefaultUpi());
-      setPayeeName(loadDefaultPayee());
-      setThemePreference(loadThemePreference());
     });
     return () => {
       active = false;
@@ -109,18 +74,8 @@ export function PayMeeApp() {
     toastTimerRef.current = window.setTimeout(() => {
       setToast(null);
       toastTimerRef.current = null;
-    }, 2200);
+    }, 2400);
   }, []);
-
-  const isDark =
-    themePreference === "dark" ||
-    (themePreference === "system" && systemPrefersDark);
-
-  const handleToggleTheme = useCallback(() => {
-    const next: ThemePreference = isDark ? "light" : "dark";
-    setThemePreference(next);
-    saveThemePreference(next);
-  }, [isDark]);
 
   const handleKeyPress = useCallback((key: string) => {
     setAmountError(null);
@@ -133,7 +88,6 @@ export function PayMeeApp() {
         if (prev.includes(".")) return prev;
         return `${prev}.`;
       }
-      // Cap fractional digits to 2 (paise) and integer digits to 7
       if (prev.includes(".")) {
         const [, frac = ""] = prev.split(".");
         if (frac.length >= 2) return prev;
@@ -147,11 +101,12 @@ export function PayMeeApp() {
     });
   }, []);
 
+  // Generating a QR does NOT save it to History until user explicitly marks it Completed.
   const createAndShowRecord = useCallback(
-    (values: { upiId: string; payeeName: string; note: string; amountStr: string }) => {
-      const normalizedAmount = values.amountStr.endsWith(".")
-        ? values.amountStr.slice(0, -1)
-        : values.amountStr;
+    (targetUpiId: string, amountStr: string) => {
+      const normalizedAmount = amountStr.endsWith(".")
+        ? amountStr.slice(0, -1)
+        : amountStr;
       const amtErr = validateAmount(normalizedAmount);
       if (amtErr) {
         setAmountError(amtErr);
@@ -159,23 +114,16 @@ export function PayMeeApp() {
       }
       const numericAmount = Number.parseFloat(normalizedAmount);
       const record = createPayMeeRecord({
-        upiId: values.upiId,
+        upiId: targetUpiId,
         amount: numericAmount,
-        payeeName: values.payeeName,
-        note: values.note,
       });
-
-      const nextHistory = [record, ...history];
-      setHistory(nextHistory);
-      const writeResult = saveHistory(nextHistory);
-      setStorageWarning(writeResult.error);
 
       setActiveRecord(record);
       setIsFromHistory(false);
       setActiveTab("generate");
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
-    [history]
+    []
   );
 
   const handleGenerate = useCallback(() => {
@@ -192,24 +140,35 @@ export function PayMeeApp() {
       return;
     }
 
-    createAndShowRecord({
-      upiId,
-      payeeName,
-      note,
-      amountStr: normalizedAmount,
-    });
-  }, [amount, createAndShowRecord, note, payeeName, upiId]);
+    createAndShowRecord(upiId, normalizedAmount);
+  }, [amount, createAndShowRecord, upiId]);
 
-  const handleSaveDetails = useCallback(
-    (values: { upiId: string; payeeName: string; note: string }) => {
-      setUpiId(values.upiId);
-      setPayeeName(values.payeeName);
-      setNote(values.note);
+  const handleConfirmCompleted = useCallback(
+    (record: PayMeeRecord) => {
+      if (history.some((item) => item.id === record.id)) {
+        return;
+      }
+      const confirmedRecord: PayMeeRecord = {
+        ...record,
+        confirmedAt: new Date().toISOString(),
+        confirmationSource: "manual",
+      };
+      const nextHistory = [confirmedRecord, ...history];
+      setHistory(nextHistory);
+      setActiveRecord(confirmedRecord);
+      const writeResult = saveHistory(nextHistory);
+      setStorageWarning(writeResult.error);
+      showToast("Payment marked completed & saved");
+    },
+    [history, showToast]
+  );
 
-      const uRes = saveDefaultUpi(values.upiId);
-      const pRes = saveDefaultPayee(values.payeeName);
-      if (uRes.error || pRes.error) {
-        setStorageWarning(uRes.error || pRes.error);
+  const handleSaveUpi = useCallback(
+    (nextUpiId: string) => {
+      setUpiId(nextUpiId);
+      const uRes = saveDefaultUpi(nextUpiId);
+      if (uRes.error) {
+        setStorageWarning(uRes.error);
       }
 
       const shouldGenerate = pendingGenerateAfterSave;
@@ -217,31 +176,21 @@ export function PayMeeApp() {
       setDetailsOpen(false);
 
       if (shouldGenerate) {
-        createAndShowRecord({
-          upiId: values.upiId,
-          payeeName: values.payeeName,
-          note: values.note,
-          amountStr: amount,
-        });
+        createAndShowRecord(nextUpiId, amount);
       } else {
-        showToast("Payment details updated");
+        showToast("UPI ID updated");
       }
     },
     [amount, createAndShowRecord, pendingGenerateAfterSave, showToast]
   );
 
-  const handleSaveProfile = useCallback(
-    (nextUpiId: string, nextPayeeName: string) => {
-      setUpiId(nextUpiId);
-      setPayeeName(nextPayeeName);
-      const uRes = saveDefaultUpi(nextUpiId);
-      const pRes = saveDefaultPayee(nextPayeeName);
-      if (uRes.error || pRes.error) {
-        setStorageWarning(uRes.error || pRes.error);
-      }
-    },
-    []
-  );
+  const handleSaveProfile = useCallback((nextUpiId: string) => {
+    setUpiId(nextUpiId);
+    const uRes = saveDefaultUpi(nextUpiId);
+    if (uRes.error) {
+      setStorageWarning(uRes.error);
+    }
+  }, []);
 
   const handleReopenFromHistory = useCallback((record: PayMeeRecord) => {
     setActiveRecord(record);
@@ -264,7 +213,6 @@ export function PayMeeApp() {
     setActiveRecord(null);
     setIsFromHistory(false);
     setAmount("0");
-    setNote("");
     setAmountError(null);
     setActiveTab("generate");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -280,7 +228,7 @@ export function PayMeeApp() {
         setActiveRecord(null);
         setIsFromHistory(false);
       }
-      showToast("Entry removed");
+      showToast("Record removed");
     },
     [activeRecord?.id, history, showToast]
   );
@@ -304,20 +252,21 @@ export function PayMeeApp() {
   }, []);
 
   const showingQrResult = activeTab === "generate" && activeRecord !== null;
+  const activeIsConfirmed = activeRecord
+    ? history.some((item) => item.id === activeRecord.id)
+    : false;
 
   return (
     <MotionConfig reducedMotion="user">
       <div
         className="payme-root relative flex min-h-dvh w-full flex-col"
-        data-theme={themePreference}
+        data-theme="dark"
       >
-        {/* Seamless centered app column — matches APK phone rhythm cleanly on desktop & mobile */}
         <main
           className={`mx-auto flex w-full max-w-[430px] flex-1 flex-col ${
-            showingQrResult ? "" : "pb-[108px]"
+            showingQrResult ? "" : "pb-[106px]"
           }`}
         >
-          {/* Storage warning banner (only if localStorage is blocked/full) */}
           {storageWarning && (
             <div
               role="alert"
@@ -339,6 +288,8 @@ export function PayMeeApp() {
                 key={`qr-result-${activeRecord.id}`}
                 record={activeRecord}
                 isFromHistory={isFromHistory}
+                isConfirmedCompleted={activeIsConfirmed}
+                onConfirmCompleted={handleConfirmCompleted}
                 onBack={handleBackFromQr}
                 onGenerateAnother={handleGenerateAnother}
                 onToast={showToast}
@@ -349,12 +300,10 @@ export function PayMeeApp() {
               <QrScreen
                 key="qr-keypad"
                 upiId={upiId}
-                payeeName={payeeName}
-                note={note}
                 amount={amount}
                 amountError={amountError}
                 onKeyPress={handleKeyPress}
-                onOpenDetails={() => {
+                onOpenUpiEditor={() => {
                   setPendingGenerateAfterSave(false);
                   setDetailsOpen(true);
                 }}
@@ -382,9 +331,6 @@ export function PayMeeApp() {
               <ProfileView
                 key="profile-tab"
                 upiId={upiId}
-                payeeName={payeeName}
-                isDark={isDark}
-                onToggleTheme={handleToggleTheme}
                 onSaveProfile={handleSaveProfile}
                 onToast={showToast}
               />
@@ -392,7 +338,7 @@ export function PayMeeApp() {
           </AnimatePresence>
         </main>
 
-        {/* Exact Floating Capsule Bottom Navigation Bar from APK (History | QR | Profile) */}
+        {/* Floating Capsule Bottom Navigation Bar */}
         {!showingQrResult && (
           <nav
             aria-label="PayMee navigation"
@@ -404,7 +350,7 @@ export function PayMeeApp() {
             <div
               className="pointer-events-auto grid h-[74px] w-full max-w-[390px] grid-cols-3 rounded-[28px] border p-2 backdrop-blur-md"
               style={{
-                backgroundColor: "color-mix(in srgb, var(--pm-surface) 92%, transparent)",
+                backgroundColor: "rgba(21, 23, 28, 0.92)",
                 borderColor: "var(--pm-border)",
                 boxShadow: "var(--pm-shadow-nav)",
               }}
@@ -421,7 +367,7 @@ export function PayMeeApp() {
                     className="payme-focus relative flex cursor-pointer flex-col items-center justify-center gap-[4px] rounded-[22px] transition-colors"
                     style={{
                       color: isSelected
-                        ? "var(--pm-accent-text)"
+                        ? "var(--pm-brand)"
                         : "var(--pm-ink-muted)",
                     }}
                   >
@@ -455,24 +401,18 @@ export function PayMeeApp() {
           </nav>
         )}
 
-        {/* Payment Details Bottom Sheet / Dialog */}
+        {/* UPI ID Editor Sheet */}
         <DetailsSheet
           open={detailsOpen}
           upiId={upiId}
-          payeeName={payeeName}
-          note={note}
-          title={pendingGenerateAfterSave ? "Enter your UPI ID" : "Payment Details"}
-          subtitle={
-            pendingGenerateAfterSave
-              ? "Add the UPI ID that should receive this payment."
-              : "Set your UPI ID, optional payee name, and payment note."
-          }
+          title={pendingGenerateAfterSave ? "Enter your UPI ID" : "Edit UPI ID"}
+          subtitle="Used to generate your UPI payment QR."
           submitLabel={pendingGenerateAfterSave ? "Save & Generate QR" : "Save"}
           onClose={() => {
             setDetailsOpen(false);
             setPendingGenerateAfterSave(false);
           }}
-          onSave={handleSaveDetails}
+          onSave={handleSaveUpi}
         />
 
         {/* Floating Toast */}
@@ -485,13 +425,14 @@ export function PayMeeApp() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
               transition={{ type: "spring", stiffness: 420, damping: 32 }}
-              className={`pointer-events-none fixed left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-semibold ${
+              className={`pointer-events-none fixed left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full border px-4 py-2 text-[13px] font-semibold ${
                 showingQrResult ? "bottom-7" : "bottom-[104px]"
               }`}
               style={{
                 backgroundColor: "var(--pm-ink)",
                 color: "var(--pm-bg)",
-                boxShadow: "0 10px 28px rgba(0, 0, 0, 0.24)",
+                borderColor: "rgba(255, 255, 255, 0.14)",
+                boxShadow: "0 10px 28px rgba(0, 0, 0, 0.4)",
               }}
             >
               {toast}

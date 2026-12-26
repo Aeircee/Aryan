@@ -6,7 +6,7 @@ import "./payme.css";
 
 const PAYME_TITLE = "PayMee — UPI Payment QR Generator";
 const PAYME_DESCRIPTION =
-  "Generate scannable UPI payment QR codes with a predefined INR amount locally in your browser. Private, minimal, and fast — inspired by the PayMee Android app.";
+  "Generate scannable UPI payment QR codes with a predefined INR amount locally in your browser. Dark, minimal, and fast.";
 
 export const metadata: Metadata = {
   title: {
@@ -14,6 +14,10 @@ export const metadata: Metadata = {
   },
   description: PAYME_DESCRIPTION,
   applicationName: "PayMee",
+  robots: {
+    index: false,
+    follow: false,
+  },
   alternates: {
     canonical: "/payme",
   },
@@ -52,10 +56,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F5F5F7" },
-    { media: "(prefers-color-scheme: dark)", color: "#090A0C" },
-  ],
+  themeColor: "#090A0C",
 };
 
 export default function PayMeeLayout({ children }: { children: ReactNode }) {

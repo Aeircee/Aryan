@@ -7,12 +7,10 @@ import { PerDigitAmount } from "./PerDigitAmount";
 
 interface QrScreenProps {
   upiId: string;
-  payeeName: string;
-  note: string;
   amount: string;
   amountError: string | null;
   onKeyPress: (key: string) => void;
-  onOpenDetails: () => void;
+  onOpenUpiEditor: () => void;
   onGenerate: () => void;
   isSheetOpen: boolean;
 }
@@ -25,25 +23,21 @@ const KEYPAD_ROWS: string[][] = [
 ];
 
 /**
- * Direct visual recreation of PayMee Android's QRScreen:
- * Centered PayMee title, editable UPI ID pill, animated per-digit ₹ amount,
- * tactile circular 3×4 keypad, and glowing #5EFF4F Generate QR capsule button.
+ * Ultra-minimal QR screen:
+ * Top editable UPI ID pill, animated ₹ amount, tactile 3×4 keypad, and Generate QR pill.
  */
 export function QrScreen({
   upiId,
-  payeeName,
-  note,
   amount,
   amountError,
   onKeyPress,
-  onOpenDetails,
+  onOpenUpiEditor,
   onGenerate,
   isSheetOpen,
 }: QrScreenProps) {
   const numericAmount = Number.parseFloat(amount || "0");
   const isAmountPositive = Number.isFinite(numericAmount) && numericAmount > 0;
 
-  // Allow natural physical keyboard input on desktop without needing an input box
   useEffect(() => {
     if (isSheetOpen) return;
 
@@ -78,8 +72,6 @@ export function QrScreen({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isSheetOpen, isAmountPositive, onGenerate, onKeyPress]);
 
-  const subtitleParts = [payeeName, note].filter(Boolean);
-
   return (
     <motion.section
       aria-label="PayMee UPI QR generator"
@@ -87,33 +79,21 @@ export function QrScreen({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-      className="flex min-h-[calc(100dvh-108px)] w-full flex-col items-center px-6 pb-3 pt-5 sm:pt-6"
+      className="flex min-h-[calc(100dvh-108px)] w-full flex-col items-center px-6 pb-4 pt-7 sm:pt-9"
     >
-      {/* Top Centered Brand Title — matches APK */}
-      <h1
-        className="payme-display text-[18px] font-extrabold tracking-[0.04em]"
-        style={{ color: "var(--pm-ink)" }}
-      >
-        PayMee
-      </h1>
-
-      {/* Editable UPI ID Pill Chip — matches APK */}
+      {/* Top Editable UPI ID Pill */}
       <button
         type="button"
-        onClick={onOpenDetails}
-        className="payme-focus mt-3.5 inline-flex min-h-[38px] max-w-full cursor-pointer items-center gap-2 rounded-full border px-4 py-1.5 transition-transform duration-150 active:scale-[0.97] sm:mt-4"
+        onClick={onOpenUpiEditor}
+        className="payme-focus inline-flex min-h-[40px] max-w-full cursor-pointer items-center gap-2 rounded-full border px-4.5 py-2 transition-transform duration-150 active:scale-[0.97]"
         style={{
           backgroundColor: "var(--pm-chip)",
           borderColor: "var(--pm-border)",
           color: "var(--pm-ink)",
         }}
-        aria-label={
-          upiId
-            ? `Edit UPI ID ${upiId}, payee name, or payment note`
-            : "Set UPI ID, payee name, or payment note"
-        }
+        aria-label={upiId ? `Edit UPI ID ${upiId}` : "Set UPI ID"}
       >
-        <span className="truncate text-[14.5px] font-bold tracking-[-0.01em]">
+        <span className="truncate text-[15px] font-bold tracking-[-0.01em]">
           {upiId || "Set UPI ID"}
         </span>
         <Pencil
@@ -123,23 +103,8 @@ export function QrScreen({
         />
       </button>
 
-      {/* Subtle optional name/note chip or gentle hint */}
-      <button
-        type="button"
-        onClick={onOpenDetails}
-        className="payme-focus mt-1.5 max-w-[280px] cursor-pointer truncate rounded-full px-2 py-0.5 text-[12px] font-medium transition-opacity hover:opacity-100"
-        style={{
-          color: "var(--pm-ink-muted)",
-          opacity: subtitleParts.length > 0 ? 0.92 : 0.72,
-        }}
-      >
-        {subtitleParts.length > 0
-          ? subtitleParts.join(" · ")
-          : "Add payee name or note"}
-      </button>
-
       {/* Hero Per-Digit Animated INR Amount */}
-      <div className="my-auto flex flex-col items-center justify-center py-3 sm:py-4">
+      <div className="my-auto flex flex-col items-center justify-center py-4 sm:py-5">
         <PerDigitAmount value={amount} />
         <div className="mt-1 min-h-[16px]">
           {amountError && (
@@ -154,9 +119,9 @@ export function QrScreen({
         </div>
       </div>
 
-      {/* Tactile 3×4 Numeric Keypad — mirrors APK */}
+      {/* Tactile 3×4 Numeric Keypad */}
       <div
-        className="w-full max-w-[292px] space-y-1.5 sm:space-y-2"
+        className="w-full max-w-[292px] space-y-2 sm:space-y-2.5"
         role="group"
         aria-label="Amount keypad"
       >
@@ -214,13 +179,13 @@ export function QrScreen({
         ))}
       </div>
 
-      {/* Primary Generate QR Capsule Button — mirrors APK */}
-      <div className="mt-4 w-full max-w-[332px] sm:mt-5">
+      {/* Primary Generate QR Capsule Button */}
+      <div className="mt-5 w-full max-w-[332px] sm:mt-6">
         <button
           type="button"
           onClick={onGenerate}
           aria-disabled={!isAmountPositive}
-          className={`payme-focus flex h-[54px] w-full cursor-pointer items-center justify-center rounded-full px-8 text-[15.5px] font-extrabold tracking-[-0.01em] ${
+          className={`payme-focus flex h-[56px] w-full cursor-pointer items-center justify-center rounded-full px-8 text-[15.5px] font-extrabold tracking-[-0.01em] ${
             isAmountPositive ? "payme-btn-primary" : "payme-btn-primary-inactive"
           }`}
         >

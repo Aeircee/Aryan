@@ -66,12 +66,12 @@ export function ClearHistoryDialog({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 4 }}
             transition={{ type: "spring", stiffness: 420, damping: 32 }}
-            className="payme-card relative z-10 w-full max-w-[340px] p-6 text-center"
-            style={{ backgroundColor: "var(--pm-surface)" }}
+            className="payme-card relative z-10 w-full max-w-[344px] p-6 text-center"
+            style={{ backgroundColor: "var(--pm-surface-elevated)" }}
           >
             <h2
               id="payme-clear-title"
-              className="payme-display text-[19px] font-semibold tracking-[-0.02em]"
+              className="payme-display text-[19px] font-bold tracking-[-0.02em]"
               style={{ color: "var(--pm-ink)" }}
             >
               Clear all history?
@@ -81,7 +81,7 @@ export function ClearHistoryDialog({
               className="mt-2 text-[14px] leading-[1.45]"
               style={{ color: "var(--pm-ink-muted)" }}
             >
-              {`This removes all ${count} saved QR ${count === 1 ? "code" : "codes"} from this browser. This action can't be undone.`}
+              {`This removes all ${count} completed payment ${count === 1 ? "record" : "records"} and resets totals on this browser.`}
             </p>
             <div className="mt-6 flex gap-2.5">
               <button
@@ -96,7 +96,7 @@ export function ClearHistoryDialog({
                 type="button"
                 onClick={onConfirm}
                 className="payme-focus min-h-[44px] flex-1 cursor-pointer rounded-full px-4 text-[14px] font-semibold text-white transition-transform duration-150 hover:opacity-95 active:scale-[0.98]"
-                style={{ backgroundColor: "#D92D20" }}
+                style={{ backgroundColor: "#E5484D" }}
               >
                 Clear All
               </button>

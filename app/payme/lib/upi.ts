@@ -1,14 +1,10 @@
-import type { PayMeeRecord } from "./types";
+import type { DayGroup, MonthGroup, PayMeeRecord } from "./types";
 
 export const MAX_AMOUNT = 1_000_000;
 export const STANDARD_UPI_SOFT_LIMIT = 100_000;
 export const MAX_PAYEE_NAME_LENGTH = 60;
 export const MAX_NOTE_LENGTH = 80;
 
-/**
- * Accepts standard NPCI Virtual Payment Addresses (e.g. name@okaxis, 9876543210@ybl, user.name_1@upi).
- * Rejects whitespace, leading/trailing dots, consecutive dots, and malformed handles.
- */
 const UPI_ID_REGEX = /^[a-zA-Z0-9][a-zA-Z0-9._-]{1,254}@[a-zA-Z][a-zA-Z0-9]{1,63}$/;
 
 export function normalizeUpiId(raw: string): string {
@@ -44,9 +40,6 @@ export function isValidUpiId(raw: string): boolean {
   return validateUpiId(raw) === null;
 }
 
-/**
- * Keeps only digits and at most one decimal point with up to 2 fractional digits.
- */
 export function sanitizeAmountInput(raw: string): string {
   const stripped = raw.replace(/[^\d.]/g, "");
   if (!stripped) return "";
@@ -117,11 +110,6 @@ export function validateNote(raw: string): string | null {
   return null;
 }
 
-/**
- * Builds an NPCI-compatible UPI payment URI.
- * Uses literal `@`, `.`, `-`, `_` in `pa` and `%20` (via encodeURIComponent, never `+`)
- * for maximum compatibility across Google Pay, PhonePe, Paytm, BHIM, and Amazon Pay.
- */
 export function buildUpiUri(params: {
   upiId: string;
   amount: number;
@@ -207,10 +195,171 @@ const timestampFormatter = new Intl.DateTimeFormat("en-IN", {
   hour12: true,
 });
 
+const timeOnlyFormatter = new Intl.DateTimeFormat("en-IN", {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
+const dayLabelFormatter = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+const shortDayFormatter = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+});
+
+const monthLabelFormatter = new Intl.DateTimeFormat("en-IN", {
+  month: "long",
+  year: "numeric",
+});
+
 export function formatRecordTimestamp(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "Just now";
   return timestampFormatter.format(date).replace(",", " ·");
+}
+
+export function formatTimeOnly(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return timeOnlyFormatter.format(date);
+}
+
+export function getLocalDayKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function getLocalMonthKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  return `${y}-${m}`;
+}
+
+function roundCurrency(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+export function getTodayAndMonthTotals(
+  records: PayMeeRecord[],
+  now: Date = new Date()
+): {
+  todayTotal: number;
+  todayCount: number;
+  monthTotal: number;
+  monthCount: number;
+  monthLabel: string;
+} {
+  const todayKey = getLocalDayKey(now);
+  const monthKey = getLocalMonthKey(now);
+  let todayTotal = 0;
+  let todayCount = 0;
+  let monthTotal = 0;
+  let monthCount = 0;
+
+  for (const record of records) {
+    const dt = new Date(record.confirmedAt ?? record.createdAt);
+    if (Number.isNaN(dt.getTime())) continue;
+    if (getLocalMonthKey(dt) === monthKey) {
+      monthTotal += record.amount;
+      monthCount += 1;
+      if (getLocalDayKey(dt) === todayKey) {
+        todayTotal += record.amount;
+        todayCount += 1;
+      }
+    }
+  }
+
+  return {
+    todayTotal: roundCurrency(todayTotal),
+    todayCount,
+    monthTotal: roundCurrency(monthTotal),
+    monthCount,
+    monthLabel: monthLabelFormatter.format(now),
+  };
+}
+
+export function groupRecordsByMonthAndDay(
+  records: PayMeeRecord[],
+  now: Date = new Date()
+): MonthGroup[] {
+  const todayKey = getLocalDayKey(now);
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  const yesterdayKey = getLocalDayKey(yesterday);
+
+  const monthMap = new Map<
+    string,
+    {
+      monthKey: string;
+      label: string;
+      total: number;
+      count: number;
+      dayMap: Map<string, DayGroup>;
+    }
+  >();
+
+  for (const record of records) {
+    const dt = new Date(record.confirmedAt ?? record.createdAt);
+    if (Number.isNaN(dt.getTime())) continue;
+    const monthKey = getLocalMonthKey(dt);
+    const dayKey = getLocalDayKey(dt);
+
+    let monthEntry = monthMap.get(monthKey);
+    if (!monthEntry) {
+      monthEntry = {
+        monthKey,
+        label: monthLabelFormatter.format(dt),
+        total: 0,
+        count: 0,
+        dayMap: new Map(),
+      };
+      monthMap.set(monthKey, monthEntry);
+    }
+
+    monthEntry.total = roundCurrency(monthEntry.total + record.amount);
+    monthEntry.count += 1;
+
+    let dayEntry = monthEntry.dayMap.get(dayKey);
+    if (!dayEntry) {
+      let label = dayLabelFormatter.format(dt);
+      if (dayKey === todayKey) {
+        label = `Today · ${shortDayFormatter.format(dt)}`;
+      } else if (dayKey === yesterdayKey) {
+        label = `Yesterday · ${shortDayFormatter.format(dt)}`;
+      }
+      dayEntry = {
+        dayKey,
+        label,
+        total: 0,
+        count: 0,
+        records: [],
+      };
+      monthEntry.dayMap.set(dayKey, dayEntry);
+    }
+
+    dayEntry.total = roundCurrency(dayEntry.total + record.amount);
+    dayEntry.count += 1;
+    dayEntry.records.push(record);
+  }
+
+  return Array.from(monthMap.values())
+    .sort((a, b) => b.monthKey.localeCompare(a.monthKey))
+    .map((m) => ({
+      monthKey: m.monthKey,
+      label: m.label,
+      total: m.total,
+      count: m.count,
+      days: Array.from(m.dayMap.values()).sort((a, b) =>
+        b.dayKey.localeCompare(a.dayKey)
+      ),
+    }));
 }
 
 export function isValidRecord(value: unknown): value is PayMeeRecord {

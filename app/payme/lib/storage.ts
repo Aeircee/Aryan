@@ -1,11 +1,9 @@
-import type { PayMeeRecord, ThemePreference } from "./types";
+import type { DayGroup, MonthGroup, PayMeeRecord } from "./types";
 import { buildUpiUri, formatAmountParam, isValidRecord } from "./upi";
 
-const HISTORY_KEY = "payme_history_v1";
+const COMPLETED_HISTORY_KEY = "payme_completed_history_v1";
 const DEFAULT_UPI_KEY = "payme_default_upi_v1";
-const DEFAULT_PAYEE_KEY = "payme_default_payee_v1";
-const THEME_KEY = "payme_theme_v1";
-const MAX_HISTORY_ITEMS = 200;
+const MAX_HISTORY_ITEMS = 500;
 
 export interface StorageLoadResult<T> {
   value: T;
@@ -36,7 +34,7 @@ export function loadHistory(): StorageLoadResult<PayMeeRecord[]> {
   }
 
   try {
-    const raw = storage.getItem(HISTORY_KEY);
+    const raw = storage.getItem(COMPLETED_HISTORY_KEY);
     if (!raw) return { value: [], error: null };
 
     const parsed: unknown = JSON.parse(raw);
@@ -59,12 +57,26 @@ export function loadHistory(): StorageLoadResult<PayMeeRecord[]> {
             payeeName,
             note,
           });
-        records.push({ ...item, payeeName, note, amountParam, uri });
+        const confirmedAt =
+          typeof item.confirmedAt === "string" && item.confirmedAt.length > 0
+            ? item.confirmedAt
+            : item.createdAt;
+        records.push({
+          ...item,
+          payeeName,
+          note,
+          amountParam,
+          uri,
+          confirmedAt,
+          confirmationSource: "manual",
+        });
       }
     }
 
     records.sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      (a, b) =>
+        new Date(b.confirmedAt ?? b.createdAt).getTime() -
+        new Date(a.confirmedAt ?? a.createdAt).getTime()
     );
     return { value: records, error: null };
   } catch {
@@ -86,7 +98,7 @@ export function saveHistory(records: PayMeeRecord[]): StorageWriteResult {
 
   try {
     const trimmed = records.slice(0, MAX_HISTORY_ITEMS);
-    storage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+    storage.setItem(COMPLETED_HISTORY_KEY, JSON.stringify(trimmed));
     return { ok: true, error: null };
   } catch {
     return {
@@ -121,49 +133,4 @@ export function saveDefaultUpi(upiId: string): StorageWriteResult {
   }
 }
 
-export function loadDefaultPayee(): string {
-  const storage = getLocalStorage();
-  if (!storage) return "";
-  try {
-    return storage.getItem(DEFAULT_PAYEE_KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
-
-export function saveDefaultPayee(payeeName: string): StorageWriteResult {
-  const storage = getLocalStorage();
-  if (!storage) return { ok: false, error: "Browser storage is unavailable." };
-  try {
-    if (payeeName.trim()) {
-      storage.setItem(DEFAULT_PAYEE_KEY, payeeName.trim());
-    } else {
-      storage.removeItem(DEFAULT_PAYEE_KEY);
-    }
-    return { ok: true, error: null };
-  } catch {
-    return { ok: false, error: "Could not save default payee name." };
-  }
-}
-
-export function loadThemePreference(): ThemePreference {
-  const storage = getLocalStorage();
-  if (!storage) return "system";
-  try {
-    const val = storage.getItem(THEME_KEY);
-    if (val === "light" || val === "dark" || val === "system") return val;
-    return "system";
-  } catch {
-    return "system";
-  }
-}
-
-export function saveThemePreference(theme: ThemePreference): void {
-  const storage = getLocalStorage();
-  if (!storage) return;
-  try {
-    storage.setItem(THEME_KEY, theme);
-  } catch {
-    // Ignore storage write errors for theme preference
-  }
-}
+export type { DayGroup, MonthGroup };

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   Check,
+  CheckCircle2,
   ChevronDown,
   ChevronLeft,
   Copy,
@@ -21,25 +22,24 @@ import {
   shareQrCard,
 } from "../lib/qrExport";
 import { formatInrDisplay, formatRecordTimestamp } from "../lib/upi";
+import { ConfirmCompletedDialog } from "./ConfirmCompletedDialog";
 import { QrCodeSvg } from "./QrCodeSvg";
 
 interface QrPreviewCardProps {
   record: PayMeeRecord;
   isFromHistory: boolean;
+  isConfirmedCompleted: boolean;
+  onConfirmCompleted: (record: PayMeeRecord) => void;
   onBack: () => void;
   onGenerateAnother: () => void;
   onToast: (message: string) => void;
 }
 
-/**
- * Direct visual recreation of PayMee Android's QRResultScreen:
- * Open canvas, back chevron, floating white rounded-[32px] QR card, bold ₹ amount,
- * UPI ID subtitle, honest verification notice, outlined capsule actions, and glowing
- * green Generate Another pill.
- */
 export function QrPreviewCard({
   record,
   isFromHistory,
+  isConfirmedCompleted,
+  onConfirmCompleted,
   onBack,
   onGenerateAnother,
   onToast,
@@ -49,16 +49,17 @@ export function QrPreviewCard({
   const [isDownloading, setIsDownloading] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const [showPayload, setShowPayload] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !confirmOpen) {
         onBack();
       }
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [onBack]);
+  }, [onBack, confirmOpen]);
 
   const handleCopyUpi = async () => {
     const ok = await copyTextToClipboard(record.upiId);
@@ -120,9 +121,9 @@ export function QrPreviewCard({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.97 }}
       transition={{ duration: 0.2 }}
-      className="flex min-h-dvh w-full flex-col px-6 pb-7 pt-4 sm:pt-5"
+      className="flex min-h-dvh w-full flex-col px-6 pb-8 pt-4 sm:pt-5"
     >
-      {/* Minimal Top Bar matching APK */}
+      {/* Top Bar */}
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
@@ -141,17 +142,28 @@ export function QrPreviewCard({
         </button>
 
         <span
-          className="inline-flex items-center rounded-full px-3 py-1 text-[11.5px] font-semibold"
+          className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11.5px] font-semibold"
           style={{
-            backgroundColor: "var(--pm-accent-soft)",
-            color: "var(--pm-accent-text)",
+            backgroundColor: isConfirmedCompleted
+              ? "var(--pm-accent-soft)"
+              : "var(--pm-field)",
+            color: isConfirmedCompleted
+              ? "var(--pm-brand)"
+              : "var(--pm-ink-secondary)",
           }}
         >
-          QR Generated
+          {isConfirmedCompleted ? (
+            <>
+              <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={2.3} />
+              <span>Completed · Saved</span>
+            </>
+          ) : (
+            <span>QR Generated</span>
+          )}
         </span>
       </div>
 
-      {/* Floating Pure-White QR Card — matches APK 06_qr_result.png */}
+      {/* Crisp Pure-White QR Frame */}
       <motion.div
         initial={{ opacity: 0, scale: 0.84 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -161,7 +173,7 @@ export function QrPreviewCard({
           damping: 22,
           mass: 0.85,
         }}
-        className="mx-auto mt-4 w-full max-w-[272px] rounded-[30px] bg-white p-6 sm:mt-6 sm:max-w-[292px] sm:p-7"
+        className="mx-auto mt-3 w-full max-w-[244px] rounded-[28px] bg-white p-5 sm:mt-5 sm:max-w-[268px] sm:p-6"
         style={{ boxShadow: "var(--pm-shadow-qr)" }}
       >
         <div className="payme-qr-svg aspect-square w-full overflow-hidden bg-white">
@@ -176,75 +188,71 @@ export function QrPreviewCard({
 
       {/* Details & Actions */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{
-          duration: 0.36,
-          delay: 0.1,
+          duration: 0.34,
+          delay: 0.08,
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="mt-7 flex flex-1 flex-col items-center text-center sm:mt-8"
+        className="mt-5 flex flex-1 flex-col items-center text-center sm:mt-6"
       >
         <p
-          className="payme-display text-[44px] font-extrabold leading-none tracking-[-0.03em] tabular-nums sm:text-[48px]"
+          className="payme-display text-[42px] font-extrabold leading-none tracking-[-0.03em] tabular-nums sm:text-[46px]"
           style={{ color: "var(--pm-ink)" }}
         >
           {amountLabel}
         </p>
 
-        {record.payeeName && (
-          <p
-            className="mt-2 text-[15.5px] font-semibold tracking-[-0.01em]"
-            style={{ color: "var(--pm-ink)" }}
-          >
-            {record.payeeName}
-          </p>
-        )}
-
         <p
-          className={`${record.payeeName ? "mt-0.5" : "mt-2"} break-all text-[16px] font-semibold`}
+          className="mt-1.5 break-all text-[15.5px] font-semibold"
           style={{ color: "var(--pm-ink-muted)" }}
         >
           {record.upiId}
         </p>
 
-        {record.note && (
-          <p
-            className="mt-2 inline-flex max-w-[300px] items-center rounded-full px-3.5 py-1 text-[12.5px] font-medium"
-            style={{
-              backgroundColor: "var(--pm-field)",
-              color: "var(--pm-ink-secondary)",
-            }}
-          >
-            <span className="truncate">{record.note}</span>
-          </p>
-        )}
-
-        {/* Honest Verification Status */}
+        {/* Honest Status Line */}
         <div
-          className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1 text-[11.5px] font-medium whitespace-nowrap"
-          style={{
-            backgroundColor: "var(--pm-amber-bg)",
-            borderColor: "var(--pm-amber-border)",
-            color: "var(--pm-amber-text)",
-          }}
+          className="mt-2.5 inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium whitespace-nowrap"
+          style={
+            isConfirmedCompleted
+              ? {
+                  backgroundColor: "var(--pm-accent-soft)",
+                  borderColor: "rgba(94, 255, 79, 0.28)",
+                  color: "var(--pm-brand)",
+                }
+              : {
+                  backgroundColor: "var(--pm-amber-bg)",
+                  borderColor: "var(--pm-amber-border)",
+                  color: "var(--pm-amber-text)",
+                }
+          }
         >
-          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-          <span>Payment Not Verified · Confirm in UPI app</span>
+          {isConfirmedCompleted ? (
+            <>
+              <Check className="h-3 w-3 shrink-0" strokeWidth={2.6} />
+              <span>Marked completed by you · Not bank-verified</span>
+            </>
+          ) : (
+            <>
+              <AlertCircle className="h-3 w-3 shrink-0" />
+              <span>Not verified · Confirm after payment completes</span>
+            </>
+          )}
         </div>
 
-        {/* Outlined Capsule Action Pills — mirrors APK Share & Copy ID + Download PNG */}
-        <div className="mt-6 grid w-full max-w-[348px] grid-cols-3 gap-2.5 sm:mt-7">
+        {/* Share / Copy ID / PNG */}
+        <div className="mt-5 grid w-full max-w-[348px] grid-cols-3 gap-2">
           <button
             type="button"
             onClick={handleShare}
             disabled={isSharing}
-            className="payme-btn-outline payme-focus flex h-[50px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-[13.5px] font-bold disabled:opacity-60"
+            className="payme-btn-outline payme-focus flex h-[46px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-[13px] font-bold disabled:opacity-60"
           >
             {isSharing ? (
-              <Loader2 className="h-[17px] w-[17px] animate-spin" />
+              <Loader2 className="h-[16px] w-[16px] animate-spin" />
             ) : (
-              <Share className="h-[17px] w-[17px] shrink-0" strokeWidth={2.2} />
+              <Share className="h-[16px] w-[16px] shrink-0" strokeWidth={2.2} />
             )}
             <span>Share</span>
           </button>
@@ -252,12 +260,12 @@ export function QrPreviewCard({
           <button
             type="button"
             onClick={handleCopyUpi}
-            className="payme-btn-outline payme-focus flex h-[50px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-[13.5px] font-bold"
+            className="payme-btn-outline payme-focus flex h-[46px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-[13px] font-bold"
           >
             {copiedId ? (
-              <Check className="h-[17px] w-[17px] shrink-0" strokeWidth={2.5} />
+              <Check className="h-[16px] w-[16px] shrink-0" strokeWidth={2.5} />
             ) : (
-              <Copy className="h-[17px] w-[17px] shrink-0" strokeWidth={2.2} />
+              <Copy className="h-[16px] w-[16px] shrink-0" strokeWidth={2.2} />
             )}
             <span className="whitespace-nowrap">
               {copiedId ? "Copied" : "Copy ID"}
@@ -268,33 +276,57 @@ export function QrPreviewCard({
             type="button"
             onClick={handleDownload}
             disabled={isDownloading}
-            className="payme-btn-outline payme-focus flex h-[50px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-[13.5px] font-bold disabled:opacity-60"
+            className="payme-btn-outline payme-focus flex h-[46px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-[13px] font-bold disabled:opacity-60"
           >
             {isDownloading ? (
-              <Loader2 className="h-[17px] w-[17px] animate-spin" />
+              <Loader2 className="h-[16px] w-[16px] animate-spin" />
             ) : (
-              <Download className="h-[17px] w-[17px] shrink-0" strokeWidth={2.2} />
+              <Download className="h-[16px] w-[16px] shrink-0" strokeWidth={2.2} />
             )}
             <span>PNG</span>
           </button>
         </div>
 
-        {/* Glowing Green Primary Pill — mirrors APK Generate Another */}
+        {/* Manual Completed Action — ONLY saves to History when user confirms */}
+        {isConfirmedCompleted ? (
+          <div
+            className="mt-4 flex h-[52px] w-full max-w-[348px] items-center justify-center gap-2 rounded-full border text-[15px] font-bold"
+            style={{
+              backgroundColor: "var(--pm-accent-soft)",
+              borderColor: "rgba(94, 255, 79, 0.3)",
+              color: "var(--pm-brand)",
+            }}
+          >
+            <CheckCircle2 className="h-[19px] w-[19px]" strokeWidth={2.3} />
+            <span>Saved to History</span>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirmOpen(true)}
+            className="payme-btn-primary payme-focus mt-4 flex h-[52px] w-full max-w-[348px] cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-[15px] font-extrabold tracking-[-0.01em]"
+          >
+            <CheckCircle2 className="h-[19px] w-[19px]" strokeWidth={2.4} />
+            <span>Mark as Completed</span>
+          </button>
+        )}
+
+        {/* Generate Another (secondary pill so Completed stands out cleanly) */}
         <button
           type="button"
           onClick={onGenerateAnother}
-          className="payme-btn-primary payme-focus mt-5 flex h-[56px] w-full max-w-[348px] cursor-pointer items-center justify-center rounded-full px-8 text-[15.5px] font-extrabold tracking-[-0.01em]"
+          className="payme-btn-secondary payme-focus mt-2.5 flex h-[48px] w-full max-w-[348px] cursor-pointer items-center justify-center rounded-full px-6 text-[14.5px] font-bold"
         >
           Generate Another
         </button>
 
-        {/* Subtle Expandable UPI Payload Verification */}
-        <div className="mt-6 w-full max-w-[348px]">
+        {/* Expandable UPI Payload Verification */}
+        <div className="mt-4 w-full max-w-[348px]">
           <button
             type="button"
             aria-expanded={showPayload}
             onClick={() => setShowPayload((prev) => !prev)}
-            className="payme-focus inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[12.5px] font-medium"
+            className="payme-focus inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[12px] font-medium"
             style={{ color: "var(--pm-ink-muted)" }}
           >
             <span>UPI payment details</span>
@@ -333,7 +365,7 @@ export function QrPreviewCard({
                       type="button"
                       onClick={handleCopyUri}
                       className="payme-focus cursor-pointer text-[11.5px] font-bold"
-                      style={{ color: "var(--pm-accent-text)" }}
+                      style={{ color: "var(--pm-brand)" }}
                     >
                       {copiedUri ? "Copied URI" : "Copy URI"}
                     </button>
@@ -348,7 +380,9 @@ export function QrPreviewCard({
                     className="mt-2 text-[11px]"
                     style={{ color: "var(--pm-ink-muted)" }}
                   >
-                    Created {formatRecordTimestamp(record.createdAt)}
+                    {isConfirmedCompleted && record.confirmedAt
+                      ? `Confirmed ${formatRecordTimestamp(record.confirmedAt)}`
+                      : `Generated ${formatRecordTimestamp(record.createdAt)}`}
                   </p>
                 </div>
               </motion.div>
@@ -356,6 +390,17 @@ export function QrPreviewCard({
           </AnimatePresence>
         </div>
       </motion.div>
+
+      <ConfirmCompletedDialog
+        open={confirmOpen}
+        amount={record.amount}
+        upiId={record.upiId}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={() => {
+          setConfirmOpen(false);
+          onConfirmCompleted(record);
+        }}
+      />
     </motion.section>
   );
 }

@@ -1,7 +1,5 @@
 export type PayMeeTab = "generate" | "history" | "settings";
 
-export type ThemePreference = "system" | "light" | "dark";
-
 export interface PayMeeRecord {
   id: string;
   upiId: string;
@@ -11,11 +9,22 @@ export interface PayMeeRecord {
   note: string;
   uri: string;
   createdAt: string;
+  confirmedAt?: string;
+  confirmationSource?: "manual";
 }
 
-export interface UpiDraft {
-  upiId: string;
-  amount: string;
-  payeeName: string;
-  note: string;
+export interface DayGroup {
+  dayKey: string;
+  label: string;
+  total: number;
+  count: number;
+  records: PayMeeRecord[];
+}
+
+export interface MonthGroup {
+  monthKey: string;
+  label: string;
+  total: number;
+  count: number;
+  days: DayGroup[];
 }
