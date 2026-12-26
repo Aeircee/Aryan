@@ -348,12 +348,7 @@ export function PayMeeApp() {
             }}
           >
             <div
-              className="pointer-events-auto grid h-[74px] w-full max-w-[390px] grid-cols-3 rounded-[28px] border p-2 backdrop-blur-md"
-              style={{
-                backgroundColor: "rgba(21, 23, 28, 0.92)",
-                borderColor: "var(--pm-border)",
-                boxShadow: "var(--pm-shadow-nav)",
-              }}
+              className="payme-glass-nav pointer-events-auto grid h-[74px] w-full max-w-[390px] grid-cols-3 rounded-[28px] p-2"
             >
               {BOTTOM_TABS.map((tab) => {
                 const isSelected = activeTab === tab.id;
@@ -367,7 +362,7 @@ export function PayMeeApp() {
                     className="payme-focus relative flex cursor-pointer flex-col items-center justify-center gap-[4px] rounded-[22px] transition-colors"
                     style={{
                       color: isSelected
-                        ? "var(--pm-brand)"
+                        ? "var(--pm-accent)"
                         : "var(--pm-ink-muted)",
                     }}
                   >
@@ -376,20 +371,29 @@ export function PayMeeApp() {
                         layoutId="payme-bottom-nav-pill"
                         transition={{
                           type: "spring",
-                          stiffness: 420,
+                          stiffness: 440,
                           damping: 32,
                         }}
-                        className="absolute inset-0 rounded-[22px]"
-                        style={{ backgroundColor: "var(--pm-accent-pill)" }}
+                        className="absolute inset-0 rounded-[22px] border"
+                        style={{
+                          backgroundColor: "var(--pm-accent-pill)",
+                          borderColor: "var(--pm-accent-border)",
+                        }}
                       />
                     )}
-                    <Icon
-                      className="relative z-10 h-[22px] w-[22px]"
-                      strokeWidth={isSelected ? 2.3 : 2}
-                    />
+                    <motion.span
+                      animate={{ scale: isSelected ? 1.06 : 1 }}
+                      transition={{ type: "spring", stiffness: 460, damping: 26 }}
+                      className="relative z-10 inline-flex"
+                    >
+                      <Icon
+                        className="h-[22px] w-[22px]"
+                        strokeWidth={isSelected ? 2.25 : 1.9}
+                      />
+                    </motion.span>
                     <span
                       className={`relative z-10 text-[11.5px] leading-none ${
-                        isSelected ? "font-bold" : "font-semibold"
+                        isSelected ? "font-semibold" : "font-medium"
                       }`}
                     >
                       {tab.label}

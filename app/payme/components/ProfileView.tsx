@@ -132,8 +132,8 @@ export function ProfileView({
             <div className="mt-6">
               <Link
                 href="/"
-                className="payme-focus inline-flex items-center gap-1.5 rounded-full text-[14px] font-bold"
-                style={{ color: "var(--pm-brand)" }}
+                className="payme-focus inline-flex items-center gap-1.5 rounded-full text-[14px] font-semibold"
+                style={{ color: "var(--pm-accent)" }}
               >
                 <span>Visit portfolio</span>
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -185,7 +185,7 @@ export function ProfileView({
                   <span
                     aria-hidden="true"
                     className="font-bold"
-                    style={{ color: "var(--pm-brand)" }}
+                    style={{ color: "var(--pm-accent)" }}
                   >
                     •
                   </span>
@@ -313,7 +313,7 @@ export function ProfileView({
                     }}
                     aria-label="Edit UPI ID"
                     className="payme-focus flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors"
-                    style={{ color: "var(--pm-brand)" }}
+                    style={{ color: "var(--pm-accent)" }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.backgroundColor =
                         "var(--pm-accent-soft)";

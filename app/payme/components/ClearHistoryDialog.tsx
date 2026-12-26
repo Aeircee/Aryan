@@ -58,16 +58,15 @@ export function ClearHistoryDialog({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={onCancel}
-            className="absolute inset-0 cursor-default border-0"
+            className="absolute inset-0 cursor-default border-0 backdrop-blur-[6px]"
             style={{ backgroundColor: "var(--pm-backdrop)" }}
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 8 }}
+            initial={{ opacity: 0, scale: 0.92, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 4 }}
-            transition={{ type: "spring", stiffness: 420, damping: 32 }}
-            className="payme-card relative z-10 w-full max-w-[344px] p-6 text-center"
-            style={{ backgroundColor: "var(--pm-surface-elevated)" }}
+            exit={{ opacity: 0, scale: 0.95, y: 6 }}
+            transition={{ type: "spring", stiffness: 440, damping: 30 }}
+            className="payme-glass-sheet relative z-10 w-full max-w-[344px] rounded-[28px] p-6 text-center"
           >
             <h2
               id="payme-clear-title"
@@ -95,8 +94,7 @@ export function ClearHistoryDialog({
               <button
                 type="button"
                 onClick={onConfirm}
-                className="payme-focus min-h-[44px] flex-1 cursor-pointer rounded-full px-4 text-[14px] font-semibold text-white transition-transform duration-150 hover:opacity-95 active:scale-[0.98]"
-                style={{ backgroundColor: "#E5484D" }}
+                className="payme-btn-danger payme-focus min-h-[44px] flex-1 cursor-pointer rounded-full px-4 text-[14px] font-semibold"
               >
                 Clear All
               </button>

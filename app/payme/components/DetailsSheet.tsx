@@ -100,35 +100,33 @@ function DetailsSheetBody({
         exit={{ opacity: 0 }}
         transition={{ duration: 0.18 }}
         onClick={onClose}
-        className="absolute inset-0 cursor-default border-0"
+        className="absolute inset-0 cursor-default border-0 backdrop-blur-[6px]"
         style={{ backgroundColor: "var(--pm-backdrop)" }}
       />
 
       <motion.form
         onSubmit={handleSubmit}
         noValidate
-        initial={{ opacity: 0, y: 40, scale: 0.98 }}
+        initial={{ opacity: 0, y: 42, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 28, scale: 0.98 }}
-        transition={{ type: "spring", stiffness: 380, damping: 32 }}
-        className="relative z-10 w-full max-w-[400px] rounded-t-[34px] p-6 sm:rounded-[32px]"
+        exit={{ opacity: 0, y: 24, scale: 0.96 }}
+        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+        className="payme-glass-sheet relative z-10 w-full max-w-[400px] rounded-t-[32px] p-6 sm:rounded-[30px]"
         style={{
-          backgroundColor: "var(--pm-surface)",
-          boxShadow: "0 -6px 36px rgba(0, 0, 0, 0.14)",
           paddingBottom: "max(28px, env(safe-area-inset-bottom))",
         }}
       >
         <div
           aria-hidden="true"
           className="mx-auto mb-4 h-1 w-10 rounded-full sm:hidden"
-          style={{ backgroundColor: "var(--pm-border-strong)" }}
+          style={{ backgroundColor: "rgba(255,255,255,0.22)" }}
         />
 
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2
               id="payme-upi-sheet-title"
-              className="payme-display text-[22px] font-bold tracking-[-0.025em]"
+              className="payme-display text-[21px] font-bold tracking-[-0.025em]"
               style={{ color: "var(--pm-ink)" }}
             >
               {title}
@@ -144,11 +142,8 @@ function DetailsSheetBody({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="payme-focus flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full"
-            style={{
-              backgroundColor: "var(--pm-field)",
-              color: "var(--pm-ink-muted)",
-            }}
+            className="payme-btn-secondary payme-focus flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full"
+            style={{ color: "var(--pm-ink-muted)" }}
           >
             <X className="h-4 w-4" />
           </button>
@@ -172,12 +167,12 @@ function DetailsSheetBody({
               setUpiInput(e.target.value);
               if (error) setError(null);
             }}
-            className="payme-field h-[56px] w-full rounded-[24px] px-5 text-[16px] font-medium"
+            className="payme-field h-[54px] w-full rounded-[18px] px-4 text-[16px] font-medium"
           />
           {error && (
             <p
               role="alert"
-              className="mt-2 px-2 text-[12.5px] font-medium"
+              className="mt-2 px-1 text-[12.5px] font-medium"
               style={{ color: "var(--pm-danger)" }}
             >
               {error}
@@ -187,7 +182,7 @@ function DetailsSheetBody({
 
         <button
           type="submit"
-          className="payme-btn-primary payme-focus mt-5 flex h-[54px] w-full cursor-pointer items-center justify-center rounded-full px-6 text-[15.5px] font-bold"
+          className="payme-btn-primary payme-focus mt-5 flex h-[52px] w-full cursor-pointer items-center justify-center rounded-full px-6 text-[15.5px] font-semibold"
         >
           {submitLabel}
         </button>

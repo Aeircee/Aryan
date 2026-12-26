@@ -142,15 +142,20 @@ export function QrPreviewCard({
         </button>
 
         <span
-          className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11.5px] font-semibold"
-          style={{
-            backgroundColor: isConfirmedCompleted
-              ? "var(--pm-accent-soft)"
-              : "var(--pm-field)",
-            color: isConfirmedCompleted
-              ? "var(--pm-brand)"
-              : "var(--pm-ink-secondary)",
-          }}
+          className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11.5px] font-semibold"
+          style={
+            isConfirmedCompleted
+              ? {
+                  backgroundColor: "var(--pm-accent-soft)",
+                  borderColor: "var(--pm-accent-border)",
+                  color: "var(--pm-accent)",
+                }
+              : {
+                  backgroundColor: "var(--pm-glass-chip)",
+                  borderColor: "var(--pm-glass-border)",
+                  color: "var(--pm-ink-secondary)",
+                }
+          }
         >
           {isConfirmedCompleted ? (
             <>
@@ -218,8 +223,8 @@ export function QrPreviewCard({
             isConfirmedCompleted
               ? {
                   backgroundColor: "var(--pm-accent-soft)",
-                  borderColor: "rgba(94, 255, 79, 0.28)",
-                  color: "var(--pm-brand)",
+                  borderColor: "var(--pm-accent-border)",
+                  color: "var(--pm-accent)",
                 }
               : {
                   backgroundColor: "var(--pm-amber-bg)",
@@ -289,33 +294,38 @@ export function QrPreviewCard({
 
         {/* Manual Completed Action — ONLY saves to History when user confirms */}
         {isConfirmedCompleted ? (
-          <div
-            className="mt-4 flex h-[52px] w-full max-w-[348px] items-center justify-center gap-2 rounded-full border text-[15px] font-bold"
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ type: "spring", stiffness: 460, damping: 24 }}
+            className="mt-4 flex h-[52px] w-full max-w-[348px] items-center justify-center gap-2 rounded-full border text-[15px] font-semibold"
             style={{
               backgroundColor: "var(--pm-accent-soft)",
-              borderColor: "rgba(94, 255, 79, 0.3)",
-              color: "var(--pm-brand)",
+              borderColor: "var(--pm-accent-border)",
+              color: "var(--pm-accent)",
             }}
           >
             <CheckCircle2 className="h-[19px] w-[19px]" strokeWidth={2.3} />
             <span>Saved to History</span>
-          </div>
+          </motion.div>
         ) : (
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.965 }}
+            transition={{ type: "spring", stiffness: 520, damping: 28 }}
             onClick={() => setConfirmOpen(true)}
-            className="payme-btn-primary payme-focus mt-4 flex h-[52px] w-full max-w-[348px] cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-[15px] font-extrabold tracking-[-0.01em]"
+            className="payme-btn-primary payme-focus mt-4 flex h-[52px] w-full max-w-[348px] cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold tracking-[-0.01em]"
           >
-            <CheckCircle2 className="h-[19px] w-[19px]" strokeWidth={2.4} />
+            <CheckCircle2 className="h-[19px] w-[19px]" strokeWidth={2.2} />
             <span>Mark as Completed</span>
-          </button>
+          </motion.button>
         )}
 
-        {/* Generate Another (secondary pill so Completed stands out cleanly) */}
+        {/* Generate Another (frosted secondary pill) */}
         <button
           type="button"
           onClick={onGenerateAnother}
-          className="payme-btn-secondary payme-focus mt-2.5 flex h-[48px] w-full max-w-[348px] cursor-pointer items-center justify-center rounded-full px-6 text-[14.5px] font-bold"
+          className="payme-btn-secondary payme-focus mt-2.5 flex h-[48px] w-full max-w-[348px] cursor-pointer items-center justify-center rounded-full px-6 text-[14.5px] font-semibold"
         >
           Generate Another
         </button>
@@ -364,8 +374,8 @@ export function QrPreviewCard({
                     <button
                       type="button"
                       onClick={handleCopyUri}
-                      className="payme-focus cursor-pointer text-[11.5px] font-bold"
-                      style={{ color: "var(--pm-brand)" }}
+                      className="payme-focus cursor-pointer text-[11.5px] font-semibold"
+                      style={{ color: "var(--pm-accent)" }}
                     >
                       {copiedUri ? "Copied URI" : "Copy URI"}
                     </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Delete, Pencil } from "lucide-react";
 import { PerDigitAmount } from "./PerDigitAmount";
@@ -22,10 +22,6 @@ const KEYPAD_ROWS: string[][] = [
   [".", "0", "backspace"],
 ];
 
-/**
- * Ultra-minimal QR screen:
- * Top editable UPI ID pill, animated ₹ amount, tactile 3×4 keypad, and Generate QR pill.
- */
 export function QrScreen({
   upiId,
   amount,
@@ -37,6 +33,16 @@ export function QrScreen({
 }: QrScreenProps) {
   const numericAmount = Number.parseFloat(amount || "0");
   const isAmountPositive = Number.isFinite(numericAmount) && numericAmount > 0;
+  const [pulseKey, setPulseKey] = useState(0);
+  const [wasActive, setWasActive] = useState(isAmountPositive);
+
+  // One-shot crisp spring attention nudge when Generate QR turns active
+  if (isAmountPositive !== wasActive) {
+    setWasActive(isAmountPositive);
+    if (isAmountPositive) {
+      setPulseKey((k) => k + 1);
+    }
+  }
 
   useEffect(() => {
     if (isSheetOpen) return;
@@ -75,51 +81,52 @@ export function QrScreen({
   return (
     <motion.section
       aria-label="PayMee UPI QR generator"
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.97 }}
-      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      exit={{ opacity: 0, scale: 0.965, y: -6 }}
+      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
       className="flex min-h-[calc(100dvh-108px)] w-full flex-col items-center px-6 pb-4 pt-7 sm:pt-9"
     >
-      {/* Top Editable UPI ID Pill */}
-      <button
+      {/* Frosted Glass UPI ID Pill */}
+      <motion.button
         type="button"
+        whileHover={{ y: -1 }}
+        whileTap={{ scale: 0.96 }}
+        transition={{ type: "spring", stiffness: 520, damping: 28 }}
         onClick={onOpenUpiEditor}
-        className="payme-focus inline-flex min-h-[40px] max-w-full cursor-pointer items-center gap-2 rounded-full border px-4.5 py-2 transition-transform duration-150 active:scale-[0.97]"
-        style={{
-          backgroundColor: "var(--pm-chip)",
-          borderColor: "var(--pm-border)",
-          color: "var(--pm-ink)",
-        }}
+        className="payme-glass-chip payme-focus inline-flex min-h-[42px] max-w-full cursor-pointer items-center gap-2 rounded-full px-5 py-2"
+        style={{ color: "var(--pm-ink)" }}
         aria-label={upiId ? `Edit UPI ID ${upiId}` : "Set UPI ID"}
       >
-        <span className="truncate text-[15px] font-bold tracking-[-0.01em]">
+        <span className="truncate text-[14.5px] font-semibold tracking-[-0.01em]">
           {upiId || "Set UPI ID"}
         </span>
         <Pencil
-          className="h-[15px] w-[15px] shrink-0"
-          style={{ color: "var(--pm-accent-icon)" }}
-          strokeWidth={2.5}
+          className="h-[14.5px] w-[14.5px] shrink-0"
+          style={{ color: "var(--pm-accent)" }}
+          strokeWidth={2.4}
         />
-      </button>
+      </motion.button>
 
       {/* Hero Per-Digit Animated INR Amount */}
       <div className="my-auto flex flex-col items-center justify-center py-4 sm:py-5">
         <PerDigitAmount value={amount} />
-        <div className="mt-1 min-h-[16px]">
+        <div className="mt-1.5 min-h-[18px]">
           {amountError && (
-            <p
+            <motion.p
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
               role="alert"
               className="text-center text-[12.5px] font-medium"
               style={{ color: "var(--pm-danger)" }}
             >
               {amountError}
-            </p>
+            </motion.p>
           )}
         </div>
       </div>
 
-      {/* Tactile 3×4 Numeric Keypad */}
+      {/* Tactile Glass 3×4 Keypad */}
       <div
         className="w-full max-w-[292px] space-y-2 sm:space-y-2.5"
         role="group"
@@ -130,28 +137,32 @@ export function QrScreen({
             {row.map((key) => {
               if (key === "backspace") {
                 return (
-                  <button
+                  <motion.button
                     key={key}
                     type="button"
                     aria-label="Backspace"
+                    whileTap={{ scale: 0.86 }}
+                    transition={{ type: "spring", stiffness: 580, damping: 26 }}
                     onClick={() => onKeyPress("backspace")}
                     className="payme-keypad-btn payme-focus cursor-pointer"
                   >
                     <Delete
-                      className="h-[26px] w-[26px]"
-                      strokeWidth={2}
+                      className="h-[25px] w-[25px]"
+                      strokeWidth={1.9}
                       fill="var(--pm-ink)"
-                      color="var(--pm-bg)"
+                      color="#0d0e11"
                     />
-                  </button>
+                  </motion.button>
                 );
               }
               if (key === ".") {
                 return (
-                  <button
+                  <motion.button
                     key={key}
                     type="button"
                     aria-label="Decimal point"
+                    whileTap={{ scale: 0.86 }}
+                    transition={{ type: "spring", stiffness: 580, damping: 26 }}
                     onClick={() => onKeyPress(".")}
                     className="payme-keypad-btn payme-focus payme-display cursor-pointer text-[30px] font-semibold leading-none"
                     style={{
@@ -161,36 +172,43 @@ export function QrScreen({
                     }}
                   >
                     .
-                  </button>
+                  </motion.button>
                 );
               }
               return (
-                <button
+                <motion.button
                   key={key}
                   type="button"
+                  whileTap={{ scale: 0.86 }}
+                  transition={{ type: "spring", stiffness: 580, damping: 26 }}
                   onClick={() => onKeyPress(key)}
-                  className="payme-keypad-btn payme-focus payme-display cursor-pointer text-[29px] font-semibold leading-none tabular-nums"
+                  className="payme-keypad-btn payme-focus payme-display cursor-pointer text-[28px] font-semibold leading-none tabular-nums"
                 >
                   {key}
-                </button>
+                </motion.button>
               );
             })}
           </div>
         ))}
       </div>
 
-      {/* Primary Generate QR Capsule Button */}
+      {/* Solid Apple HIG Green Generate QR Button (zero gradient, zero glow) */}
       <div className="mt-5 w-full max-w-[332px] sm:mt-6">
-        <button
+        <motion.button
+          key={pulseKey}
           type="button"
           onClick={onGenerate}
           aria-disabled={!isAmountPositive}
-          className={`payme-focus flex h-[56px] w-full cursor-pointer items-center justify-center rounded-full px-8 text-[15.5px] font-extrabold tracking-[-0.01em] ${
+          initial={pulseKey > 0 ? { scale: 0.96 } : false}
+          animate={pulseKey > 0 ? { scale: [0.96, 1.028, 1] } : { scale: 1 }}
+          whileTap={isAmountPositive ? { scale: 0.96 } : undefined}
+          transition={{ type: "spring", stiffness: 460, damping: 24 }}
+          className={`payme-focus flex h-[54px] w-full cursor-pointer items-center justify-center rounded-full px-8 text-[15.5px] font-semibold tracking-[-0.01em] ${
             isAmountPositive ? "payme-btn-primary" : "payme-btn-primary-inactive"
           }`}
         >
           Generate QR
-        </button>
+        </motion.button>
       </div>
     </motion.section>
   );

@@ -64,27 +64,30 @@ export function ConfirmCompletedDialog({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={onCancel}
-            className="absolute inset-0 cursor-default border-0"
+            className="absolute inset-0 cursor-default border-0 backdrop-blur-[6px]"
             style={{ backgroundColor: "var(--pm-backdrop)" }}
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 8 }}
+            initial={{ opacity: 0, scale: 0.92, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 4 }}
-            transition={{ type: "spring", stiffness: 420, damping: 32 }}
-            className="payme-card relative z-10 w-full max-w-[356px] p-6 text-center"
-            style={{ backgroundColor: "var(--pm-surface-elevated)" }}
+            exit={{ opacity: 0, scale: 0.95, y: 6 }}
+            transition={{ type: "spring", stiffness: 440, damping: 30 }}
+            className="payme-glass-sheet relative z-10 w-full max-w-[356px] rounded-[28px] p-6 text-center"
           >
-            <div
+            <motion.div
               aria-hidden="true"
-              className="mx-auto flex h-12 w-12 items-center justify-center rounded-full"
+              initial={{ scale: 0.65, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 460, damping: 22, delay: 0.05 }}
+              className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border"
               style={{
                 backgroundColor: "var(--pm-accent-soft)",
-                color: "var(--pm-brand)",
+                borderColor: "var(--pm-accent-border)",
+                color: "var(--pm-accent)",
               }}
             >
               <CheckCircle2 className="h-6 w-6" strokeWidth={2.2} />
-            </div>
+            </motion.div>
 
             <h2
               id="payme-confirm-title"
@@ -114,7 +117,7 @@ export function ConfirmCompletedDialog({
               <button
                 type="button"
                 onClick={onConfirm}
-                className="payme-btn-primary payme-focus min-h-[46px] flex-1 cursor-pointer rounded-full px-4 text-[14px] font-extrabold"
+                className="payme-btn-primary payme-focus min-h-[46px] flex-1 cursor-pointer rounded-full px-4 text-[14px] font-semibold"
               >
                 Confirm
               </button>

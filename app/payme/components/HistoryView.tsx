@@ -112,7 +112,7 @@ export function HistoryView({
         <div className="payme-card p-4" style={{ borderRadius: "22px" }}>
           <p
             className="text-[11.5px] font-semibold uppercase tracking-[0.05em]"
-            style={{ color: "var(--pm-brand)" }}
+            style={{ color: "var(--pm-accent)" }}
           >
             Today
           </p>
@@ -256,8 +256,8 @@ export function HistoryView({
                     {`${month.count} ·`}
                   </span>
                   <span
-                    className="payme-display text-[15px] font-extrabold"
-                    style={{ color: "var(--pm-brand)" }}
+                    className="payme-display text-[15px] font-bold"
+                    style={{ color: "var(--pm-accent)" }}
                   >
                     {formatInrDisplay(month.total)}
                   </span>
@@ -339,7 +339,7 @@ export function HistoryView({
                                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
                                 style={{
                                   backgroundColor: "var(--pm-accent-soft)",
-                                  color: "var(--pm-brand)",
+                                  color: "var(--pm-accent)",
                                 }}
                               >
                                 <CheckCircle2
@@ -358,7 +358,7 @@ export function HistoryView({
                                   </span>
                                   <span
                                     className="shrink-0 text-[11.5px] font-semibold tabular-nums"
-                                    style={{ color: "var(--pm-brand)" }}
+                                    style={{ color: "var(--pm-accent)" }}
                                   >
                                     Completed
                                   </span>
