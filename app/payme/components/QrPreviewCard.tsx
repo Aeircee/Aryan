@@ -4,14 +4,13 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
-  ArrowLeft,
   Check,
   ChevronDown,
+  ChevronLeft,
   Copy,
   Download,
   Loader2,
-  Plus,
-  Share2,
+  Share,
 } from "lucide-react";
 import type { PayMeeRecord } from "../lib/types";
 import {
@@ -32,6 +31,12 @@ interface QrPreviewCardProps {
   onToast: (message: string) => void;
 }
 
+/**
+ * Direct visual recreation of PayMee Android's QRResultScreen:
+ * Open canvas, back chevron, floating white rounded-[32px] QR card, bold ₹ amount,
+ * UPI ID subtitle, honest verification notice, outlined capsule actions, and glowing
+ * green Generate Another pill.
+ */
 export function QrPreviewCard({
   record,
   isFromHistory,
@@ -59,7 +64,7 @@ export function QrPreviewCard({
     const ok = await copyTextToClipboard(record.upiId);
     if (ok) {
       setCopiedId(true);
-      onToast("UPI ID copied");
+      onToast("UPI ID copied to clipboard");
       window.setTimeout(() => setCopiedId(false), 1800);
     } else {
       onToast("Could not copy UPI ID");
@@ -97,7 +102,7 @@ export function QrPreviewCard({
       if (outcome === "shared") {
         onToast("Shared QR card");
       } else if (outcome === "downloaded") {
-        onToast("Share unavailable — PNG downloaded instead");
+        onToast("Share unavailable — PNG downloaded");
       } else if (outcome === "failed") {
         onToast("Could not share QR card");
       }
@@ -111,75 +116,77 @@ export function QrPreviewCard({
   return (
     <motion.section
       aria-label="Generated UPI payment QR code"
-      initial={{ opacity: 0, y: 14, scale: 0.97 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -8, scale: 0.985 }}
-      transition={{ type: "spring", stiffness: 360, damping: 30 }}
-      className="payme-card p-5 sm:p-7"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.2 }}
+      className="flex min-h-dvh w-full flex-col px-6 pb-7 pt-4 sm:pt-5"
     >
-      {/* Top Bar: Back + Honest Status */}
-      <div className="mb-3.5 flex items-center justify-between gap-2 sm:mb-5">
+      {/* Minimal Top Bar matching APK */}
+      <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={onBack}
-          className="payme-focus -ml-2 inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full px-2.5 text-[13.5px] font-medium transition-colors"
-          style={{ color: "var(--pm-ink-secondary)" }}
+          aria-label={isFromHistory ? "Back to History" : "Back"}
+          className="payme-focus -ml-2 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors"
+          style={{ color: "var(--pm-ink)" }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = "var(--pm-surface-subtle)";
+            e.currentTarget.style.backgroundColor = "var(--pm-chip)";
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.backgroundColor = "transparent";
           }}
         >
-          <ArrowLeft className="h-4 w-4" />
-          <span>{isFromHistory ? "History" : "Edit"}</span>
+          <ChevronLeft className="h-7 w-7" strokeWidth={2.2} />
         </button>
 
-        <div className="flex flex-wrap items-center justify-end gap-1.5">
-          <span
-            className="inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-semibold"
-            style={{
-              backgroundColor: "var(--pm-accent-soft)",
-              color: "var(--pm-accent-text)",
-            }}
-          >
-            QR Generated
-          </span>
-        </div>
+        <span
+          className="inline-flex items-center rounded-full px-3 py-1 text-[11.5px] font-semibold"
+          style={{
+            backgroundColor: "var(--pm-accent-soft)",
+            color: "var(--pm-accent-text)",
+          }}
+        >
+          QR Generated
+        </span>
       </div>
 
-      {/* Crisp White QR Frame (guaranteed high contrast in both light & dark modes) */}
+      {/* Floating Pure-White QR Card — matches APK 06_qr_result.png */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
+        initial={{ opacity: 0, scale: 0.84 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{
           type: "spring",
-          stiffness: 340,
-          damping: 26,
-          delay: 0.04,
+          stiffness: 310,
+          damping: 22,
+          mass: 0.85,
         }}
-        className="mx-auto w-full max-w-[208px] rounded-[22px] border border-black/8 bg-white p-3.5 sm:max-w-[272px] sm:rounded-[24px] sm:p-5"
+        className="mx-auto mt-4 w-full max-w-[272px] rounded-[30px] bg-white p-6 sm:mt-6 sm:max-w-[292px] sm:p-7"
         style={{ boxShadow: "var(--pm-shadow-qr)" }}
       >
-        <div className="payme-qr-svg aspect-square w-full overflow-hidden rounded-[8px] bg-white">
+        <div className="payme-qr-svg aspect-square w-full overflow-hidden bg-white">
           <QrCodeSvg
             value={record.uri}
             label={`UPI payment QR code for ${amountLabel} to ${record.upiId}`}
-            quietModules={2}
+            quietModules={1}
             className="block h-full w-full"
           />
         </div>
       </motion.div>
 
-      {/* Payment Summary */}
+      {/* Details & Actions */}
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, delay: 0.09, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-4 text-center sm:mt-6"
+        transition={{
+          duration: 0.36,
+          delay: 0.1,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        className="mt-7 flex flex-1 flex-col items-center text-center sm:mt-8"
       >
         <p
-          className="payme-display text-[36px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[46px]"
+          className="payme-display text-[44px] font-extrabold leading-none tracking-[-0.03em] tabular-nums sm:text-[48px]"
           style={{ color: "var(--pm-ink)" }}
         >
           {amountLabel}
@@ -187,7 +194,7 @@ export function QrPreviewCard({
 
         {record.payeeName && (
           <p
-            className="mt-2 text-[15px] font-semibold tracking-[-0.01em] sm:mt-2.5 sm:text-[16px]"
+            className="mt-2 text-[15.5px] font-semibold tracking-[-0.01em]"
             style={{ color: "var(--pm-ink)" }}
           >
             {record.payeeName}
@@ -195,7 +202,7 @@ export function QrPreviewCard({
         )}
 
         <p
-          className={`${record.payeeName ? "mt-0.5" : "mt-2 sm:mt-2.5"} break-all text-[13.5px] font-medium sm:text-[14px]`}
+          className={`${record.payeeName ? "mt-0.5" : "mt-2"} break-all text-[16px] font-semibold`}
           style={{ color: "var(--pm-ink-muted)" }}
         >
           {record.upiId}
@@ -203,10 +210,9 @@ export function QrPreviewCard({
 
         {record.note && (
           <p
-            className="mx-auto mt-2.5 inline-flex max-w-full items-center rounded-full border px-3 py-1 text-[12px] font-medium sm:mt-3 sm:text-[12.5px]"
+            className="mt-2 inline-flex max-w-[300px] items-center rounded-full px-3.5 py-1 text-[12.5px] font-medium"
             style={{
-              backgroundColor: "var(--pm-surface-subtle)",
-              borderColor: "var(--pm-border)",
+              backgroundColor: "var(--pm-field)",
               color: "var(--pm-ink-secondary)",
             }}
           >
@@ -214,9 +220,9 @@ export function QrPreviewCard({
           </p>
         )}
 
-        {/* Honest Verification Badge */}
+        {/* Honest Verification Status */}
         <div
-          className="mx-auto mt-3 flex max-w-full items-center justify-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium whitespace-nowrap sm:mt-4 sm:max-w-[340px] sm:text-[12px]"
+          className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1 text-[11.5px] font-medium whitespace-nowrap"
           style={{
             backgroundColor: "var(--pm-amber-bg)",
             borderColor: "var(--pm-amber-border)",
@@ -226,138 +232,130 @@ export function QrPreviewCard({
           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
           <span>Payment Not Verified · Confirm in UPI app</span>
         </div>
-      </motion.div>
 
-      {/* Secondary Actions */}
-      <div className="mt-4 grid grid-cols-3 gap-2 sm:mt-6">
+        {/* Outlined Capsule Action Pills — mirrors APK Share & Copy ID + Download PNG */}
+        <div className="mt-6 grid w-full max-w-[348px] grid-cols-3 gap-2.5 sm:mt-7">
+          <button
+            type="button"
+            onClick={handleShare}
+            disabled={isSharing}
+            className="payme-btn-outline payme-focus flex h-[50px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-[13.5px] font-bold disabled:opacity-60"
+          >
+            {isSharing ? (
+              <Loader2 className="h-[17px] w-[17px] animate-spin" />
+            ) : (
+              <Share className="h-[17px] w-[17px] shrink-0" strokeWidth={2.2} />
+            )}
+            <span>Share</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCopyUpi}
+            className="payme-btn-outline payme-focus flex h-[50px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-[13.5px] font-bold"
+          >
+            {copiedId ? (
+              <Check className="h-[17px] w-[17px] shrink-0" strokeWidth={2.5} />
+            ) : (
+              <Copy className="h-[17px] w-[17px] shrink-0" strokeWidth={2.2} />
+            )}
+            <span className="whitespace-nowrap">
+              {copiedId ? "Copied" : "Copy ID"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownload}
+            disabled={isDownloading}
+            className="payme-btn-outline payme-focus flex h-[50px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-[13.5px] font-bold disabled:opacity-60"
+          >
+            {isDownloading ? (
+              <Loader2 className="h-[17px] w-[17px] animate-spin" />
+            ) : (
+              <Download className="h-[17px] w-[17px] shrink-0" strokeWidth={2.2} />
+            )}
+            <span>PNG</span>
+          </button>
+        </div>
+
+        {/* Glowing Green Primary Pill — mirrors APK Generate Another */}
         <button
           type="button"
-          onClick={handleCopyUpi}
-          className="payme-btn-secondary payme-focus flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-1 rounded-[16px] px-2 py-2.5 text-[12px] font-semibold sm:flex-row sm:gap-1.5 sm:text-[13px]"
+          onClick={onGenerateAnother}
+          className="payme-btn-primary payme-focus mt-5 flex h-[56px] w-full max-w-[348px] cursor-pointer items-center justify-center rounded-full px-8 text-[15.5px] font-extrabold tracking-[-0.01em]"
         >
-          {copiedId ? (
-            <Check
-              className="h-4 w-4 shrink-0"
-              style={{ color: "var(--pm-accent-text)" }}
-              strokeWidth={2.5}
+          Generate Another
+        </button>
+
+        {/* Subtle Expandable UPI Payload Verification */}
+        <div className="mt-6 w-full max-w-[348px]">
+          <button
+            type="button"
+            aria-expanded={showPayload}
+            onClick={() => setShowPayload((prev) => !prev)}
+            className="payme-focus inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[12.5px] font-medium"
+            style={{ color: "var(--pm-ink-muted)" }}
+          >
+            <span>UPI payment details</span>
+            <ChevronDown
+              className="h-3.5 w-3.5 transition-transform duration-200"
+              style={{
+                transform: showPayload ? "rotate(180deg)" : "rotate(0deg)",
+              }}
             />
-          ) : (
-            <Copy className="h-4 w-4 shrink-0" />
-          )}
-          <span className="whitespace-nowrap">
-            {copiedId ? "Copied" : "Copy ID"}
-          </span>
-        </button>
+          </button>
 
-        <button
-          type="button"
-          onClick={handleDownload}
-          disabled={isDownloading}
-          className="payme-btn-secondary payme-focus flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-1 rounded-[16px] px-2 py-2.5 text-[12px] font-semibold disabled:opacity-60 sm:flex-row sm:gap-1.5 sm:text-[13px]"
-        >
-          {isDownloading ? (
-            <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
-          ) : (
-            <Download className="h-4 w-4 shrink-0" />
-          )}
-          <span className="whitespace-nowrap">PNG</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={handleShare}
-          disabled={isSharing}
-          className="payme-btn-secondary payme-focus flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-1 rounded-[16px] px-2 py-2.5 text-[12px] font-semibold disabled:opacity-60 sm:flex-row sm:gap-1.5 sm:text-[13px]"
-        >
-          {isSharing ? (
-            <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
-          ) : (
-            <Share2 className="h-4 w-4 shrink-0" />
-          )}
-          <span className="whitespace-nowrap">Share</span>
-        </button>
-      </div>
-
-      {/* Primary Action */}
-      <button
-        type="button"
-        onClick={onGenerateAnother}
-        className="payme-btn-primary payme-focus mt-3 flex h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold tracking-[-0.01em]"
-      >
-        <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />
-        <span>Generate Another QR</span>
-      </button>
-
-      {/* Expandable UPI Payload Verification */}
-      <div
-        className="mt-5 border-t pt-3.5"
-        style={{ borderColor: "var(--pm-border)" }}
-      >
-        <button
-          type="button"
-          aria-expanded={showPayload}
-          onClick={() => setShowPayload((prev) => !prev)}
-          className="payme-focus flex w-full cursor-pointer items-center justify-between rounded-lg py-1 text-[12.5px] font-medium"
-          style={{ color: "var(--pm-ink-muted)" }}
-        >
-          <span>UPI payment details</span>
-          <ChevronDown
-            className="h-4 w-4 transition-transform duration-200"
-            style={{
-              transform: showPayload ? "rotate(180deg)" : "rotate(0deg)",
-            }}
-          />
-        </button>
-
-        <AnimatePresence initial={false}>
-          {showPayload && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-hidden"
-            >
-              <div
-                className="mt-2.5 rounded-[14px] border p-3 text-left"
-                style={{
-                  backgroundColor: "var(--pm-surface-subtle)",
-                  borderColor: "var(--pm-border)",
-                }}
+          <AnimatePresence initial={false}>
+            {showPayload && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden"
               >
-                <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <span
-                    className="text-[11px] font-semibold uppercase tracking-[0.04em]"
+                <div
+                  className="mt-2 rounded-[20px] p-4 text-left"
+                  style={{
+                    backgroundColor: "var(--pm-field)",
+                    border: "1px solid var(--pm-border)",
+                  }}
+                >
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <span
+                      className="text-[11px] font-semibold uppercase tracking-[0.04em]"
+                      style={{ color: "var(--pm-ink-muted)" }}
+                    >
+                      Encoded URI
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopyUri}
+                      className="payme-focus cursor-pointer text-[11.5px] font-bold"
+                      style={{ color: "var(--pm-accent-text)" }}
+                    >
+                      {copiedUri ? "Copied URI" : "Copy URI"}
+                    </button>
+                  </div>
+                  <p
+                    className="break-all font-mono text-[11.5px] leading-[1.45]"
+                    style={{ color: "var(--pm-ink-secondary)" }}
+                  >
+                    {record.uri}
+                  </p>
+                  <p
+                    className="mt-2 text-[11px]"
                     style={{ color: "var(--pm-ink-muted)" }}
                   >
-                    Encoded URI
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleCopyUri}
-                    className="payme-focus cursor-pointer text-[11.5px] font-semibold"
-                    style={{ color: "var(--pm-accent-text)" }}
-                  >
-                    {copiedUri ? "Copied URI" : "Copy URI"}
-                  </button>
+                    Created {formatRecordTimestamp(record.createdAt)}
+                  </p>
                 </div>
-                <p
-                  className="break-all font-mono text-[11.5px] leading-[1.45]"
-                  style={{ color: "var(--pm-ink-secondary)" }}
-                >
-                  {record.uri}
-                </p>
-                <p
-                  className="mt-2 text-[11px]"
-                  style={{ color: "var(--pm-ink-muted)" }}
-                >
-                  Created {formatRecordTimestamp(record.createdAt)}
-                </p>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </motion.div>
     </motion.section>
   );
 }

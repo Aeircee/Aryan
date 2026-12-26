@@ -1,40 +1,45 @@
 /* ═══════════════════════════════════════════════════════════════
-   PayMee Scoped Design System
-   Preserves PayMee's #5EFF4F brand identity from the Android APK
-   with Apple-grade typography, clarity, and subtle elevation.
+   PayMee Scoped Design System — Faithful to the Android APK
+   Colors from lib/core/theme/app_colors.dart & app_theme.dart
+   Typography: SF Pro Display / SF Pro Text + Apple system stack
    All selectors stay scoped under .payme-root.
    ═══════════════════════════════════════════════════════════════ */
 
 .payme-root {
   --pm-brand: #5eff4f;
-  --pm-brand-hover: #52f043;
-  --pm-brand-press: #46e038;
+  --pm-brand-hover: #53f444;
+  --pm-brand-press: #46df38;
   --pm-brand-ink: #071207;
   --pm-mint: #34c759;
+  --pm-coral: #ff6b5e;
 
-  /* Light theme defaults matching PayMee APK */
-  --pm-bg: #f5f5f7;
+  /* Exact AppColors light tokens */
+  --pm-bg: #f7f8fa;
   --pm-surface: #ffffff;
-  --pm-surface-subtle: #f2f3f5;
-  --pm-surface-elevated: #ffffff;
+  --pm-field: #ebede9;
+  --pm-chip: #eceee9;
   --pm-ink: #111827;
   --pm-ink-secondary: #4b5563;
   --pm-ink-muted: #6b7280;
-  --pm-border: rgba(17, 24, 39, 0.08);
-  --pm-border-strong: rgba(17, 24, 39, 0.14);
-  --pm-accent-text: #137a27;
-  --pm-accent-soft: rgba(94, 255, 79, 0.18);
-  --pm-danger: #d92d20;
-  --pm-danger-soft: rgba(217, 45, 32, 0.08);
+  --pm-border: #e6e8ec;
+  --pm-border-strong: rgba(17, 24, 39, 0.16);
+  --pm-accent-text: #169c34;
+  --pm-accent-icon: #26c940;
+  --pm-accent-soft: rgba(94, 255, 79, 0.16);
+  --pm-accent-pill: rgba(94, 255, 79, 0.18);
+  --pm-danger: #e5484d;
+  --pm-danger-soft: rgba(229, 72, 77, 0.1);
   --pm-amber-text: #92400e;
-  --pm-amber-bg: rgba(245, 158, 11, 0.12);
-  --pm-amber-border: rgba(245, 158, 11, 0.28);
-  --pm-shadow-card: 0 1px 2px rgba(17, 24, 39, 0.04), 0 10px 30px rgba(17, 24, 39, 0.045);
-  --pm-shadow-nav: 0 2px 6px rgba(17, 24, 39, 0.05), 0 12px 32px rgba(17, 24, 39, 0.08);
-  --pm-shadow-cta: 0 6px 20px rgba(94, 255, 79, 0.34);
-  --pm-shadow-qr: 0 4px 16px rgba(17, 24, 39, 0.07);
-  --pm-ring: 0 0 0 3px rgba(52, 199, 89, 0.28);
-  --pm-backdrop: rgba(17, 24, 39, 0.38);
+  --pm-amber-bg: rgba(245, 158, 11, 0.11);
+  --pm-amber-border: rgba(245, 158, 11, 0.26);
+  --pm-disabled-bg: #b4b7b5;
+  --pm-disabled-ink: #646766;
+  --pm-shadow-card: 0 6px 24px rgba(17, 24, 39, 0.055);
+  --pm-shadow-qr: 0 18px 42px rgba(17, 24, 39, 0.09);
+  --pm-shadow-nav: 0 14px 34px rgba(17, 24, 39, 0.09);
+  --pm-shadow-cta: 0 12px 26px rgba(94, 255, 79, 0.34);
+  --pm-ring: 0 0 0 3px rgba(94, 255, 79, 0.35);
+  --pm-backdrop: rgba(17, 24, 39, 0.36);
 
   color-scheme: light;
   font-family: var(--font-payme-text), -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
@@ -44,31 +49,35 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  transition: background-color 240ms ease, color 240ms ease;
+  transition: background-color 240ms cubic-bezier(0.22, 1, 0.36, 1), color 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   .payme-root[data-theme="system"] {
     --pm-bg: #090a0c;
     --pm-surface: #15171c;
-    --pm-surface-subtle: #1d2027;
-    --pm-surface-elevated: #191c22;
+    --pm-field: #1e2127;
+    --pm-chip: #16181d;
     --pm-ink: #f9fafb;
     --pm-ink-secondary: #cbd5e1;
     --pm-ink-muted: #98a2b3;
-    --pm-border: rgba(255, 255, 255, 0.085);
+    --pm-border: #2a2e36;
     --pm-border-strong: rgba(255, 255, 255, 0.16);
     --pm-accent-text: #5eff4f;
-    --pm-accent-soft: rgba(94, 255, 79, 0.14);
-    --pm-danger: #ff6b63;
-    --pm-danger-soft: rgba(255, 107, 99, 0.14);
+    --pm-accent-icon: #5eff4f;
+    --pm-accent-soft: rgba(94, 255, 79, 0.13);
+    --pm-accent-pill: rgba(94, 255, 79, 0.14);
+    --pm-danger: #ff6b5e;
+    --pm-danger-soft: rgba(255, 107, 94, 0.14);
     --pm-amber-text: #fcd34d;
-    --pm-amber-bg: rgba(245, 158, 11, 0.14);
-    --pm-amber-border: rgba(252, 211, 77, 0.25);
-    --pm-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 36px rgba(0, 0, 0, 0.32);
-    --pm-shadow-nav: 0 4px 20px rgba(0, 0, 0, 0.45);
-    --pm-shadow-cta: 0 8px 26px rgba(94, 255, 79, 0.22);
-    --pm-shadow-qr: 0 10px 28px rgba(0, 0, 0, 0.35);
+    --pm-amber-bg: rgba(245, 158, 11, 0.13);
+    --pm-amber-border: rgba(252, 211, 77, 0.24);
+    --pm-disabled-bg: #262930;
+    --pm-disabled-ink: #6e7582;
+    --pm-shadow-card: 0 8px 26px rgba(0, 0, 0, 0.35);
+    --pm-shadow-qr: 0 18px 46px rgba(0, 0, 0, 0.45);
+    --pm-shadow-nav: 0 16px 38px rgba(0, 0, 0, 0.55);
+    --pm-shadow-cta: 0 12px 30px rgba(94, 255, 79, 0.24);
     --pm-ring: 0 0 0 3px rgba(94, 255, 79, 0.32);
     --pm-backdrop: rgba(0, 0, 0, 0.65);
     color-scheme: dark;
@@ -78,24 +87,28 @@
 .payme-root[data-theme="dark"] {
   --pm-bg: #090a0c;
   --pm-surface: #15171c;
-  --pm-surface-subtle: #1d2027;
-  --pm-surface-elevated: #191c22;
+  --pm-field: #1e2127;
+  --pm-chip: #16181d;
   --pm-ink: #f9fafb;
   --pm-ink-secondary: #cbd5e1;
   --pm-ink-muted: #98a2b3;
-  --pm-border: rgba(255, 255, 255, 0.085);
+  --pm-border: #2a2e36;
   --pm-border-strong: rgba(255, 255, 255, 0.16);
   --pm-accent-text: #5eff4f;
-  --pm-accent-soft: rgba(94, 255, 79, 0.14);
-  --pm-danger: #ff6b63;
-  --pm-danger-soft: rgba(255, 107, 99, 0.14);
+  --pm-accent-icon: #5eff4f;
+  --pm-accent-soft: rgba(94, 255, 79, 0.13);
+  --pm-accent-pill: rgba(94, 255, 79, 0.14);
+  --pm-danger: #ff6b5e;
+  --pm-danger-soft: rgba(255, 107, 94, 0.14);
   --pm-amber-text: #fcd34d;
-  --pm-amber-bg: rgba(245, 158, 11, 0.14);
-  --pm-amber-border: rgba(252, 211, 77, 0.25);
-  --pm-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 36px rgba(0, 0, 0, 0.32);
-  --pm-shadow-nav: 0 4px 20px rgba(0, 0, 0, 0.45);
-  --pm-shadow-cta: 0 8px 26px rgba(94, 255, 79, 0.22);
-  --pm-shadow-qr: 0 10px 28px rgba(0, 0, 0, 0.35);
+  --pm-amber-bg: rgba(245, 158, 11, 0.13);
+  --pm-amber-border: rgba(252, 211, 77, 0.24);
+  --pm-disabled-bg: #262930;
+  --pm-disabled-ink: #6e7582;
+  --pm-shadow-card: 0 8px 26px rgba(0, 0, 0, 0.35);
+  --pm-shadow-qr: 0 18px 46px rgba(0, 0, 0, 0.45);
+  --pm-shadow-nav: 0 16px 38px rgba(0, 0, 0, 0.55);
+  --pm-shadow-cta: 0 12px 30px rgba(94, 255, 79, 0.24);
   --pm-ring: 0 0 0 3px rgba(94, 255, 79, 0.32);
   --pm-backdrop: rgba(0, 0, 0, 0.65);
   color-scheme: dark;
@@ -112,32 +125,27 @@
 
 .payme-card {
   background-color: var(--pm-surface);
-  border: 1px solid var(--pm-border);
-  box-shadow: var(--pm-shadow-card);
   border-radius: 26px;
+  box-shadow: var(--pm-shadow-card);
+  border: 1px solid color-mix(in srgb, var(--pm-border) 55%, transparent);
 }
 
 .payme-field {
-  background-color: var(--pm-surface-subtle);
-  border: 1px solid transparent;
+  background-color: var(--pm-field);
+  border: 2px solid transparent;
   color: var(--pm-ink);
   transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .payme-field::placeholder {
   color: var(--pm-ink-muted);
-  opacity: 0.78;
-}
-
-.payme-field:hover:not(:focus) {
-  border-color: var(--pm-border-strong);
+  opacity: 0.82;
 }
 
 .payme-field:focus {
   outline: none;
-  background-color: var(--pm-surface);
-  border-color: var(--pm-mint);
-  box-shadow: var(--pm-ring);
+  border-color: var(--pm-brand);
+  box-shadow: 0 0 0 3px rgba(94, 255, 79, 0.2);
 }
 
 .payme-field[aria-invalid="true"] {
@@ -145,14 +153,15 @@
 }
 
 .payme-field[aria-invalid="true"]:focus {
-  box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.22);
+  box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.2);
 }
 
+/* Primary glowing green capsule CTA — mirrors PrimaryButton in APK */
 .payme-btn-primary {
   background-color: var(--pm-brand);
   color: var(--pm-brand-ink);
   box-shadow: var(--pm-shadow-cta);
-  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+  transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
 }
 
 .payme-btn-primary:hover:not(:disabled) {
@@ -161,46 +170,79 @@
 
 .payme-btn-primary:active:not(:disabled) {
   background-color: var(--pm-brand-press);
-  transform: scale(0.985);
+  transform: scale(0.96);
+  box-shadow: 0 6px 14px rgba(94, 255, 79, 0.22);
 }
 
-.payme-btn-primary:disabled {
-  background-color: var(--pm-surface-subtle);
-  color: var(--pm-ink-muted);
+.payme-btn-primary-inactive {
+  background-color: var(--pm-disabled-bg);
+  color: var(--pm-disabled-ink);
   box-shadow: none;
-  border: 1px solid var(--pm-border);
-  cursor: not-allowed;
+  transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 180ms ease, color 180ms ease;
+}
+
+/* Outlined pill buttons on QR Result screen */
+.payme-btn-outline {
+  background-color: transparent;
+  color: var(--pm-accent-text);
+  border: 1px solid var(--pm-border-strong);
+  transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 160ms ease, border-color 160ms ease;
+}
+
+.payme-btn-outline:hover:not(:disabled) {
+  background-color: var(--pm-accent-soft);
+  border-color: color-mix(in srgb, var(--pm-accent-icon) 45%, transparent);
+}
+
+.payme-btn-outline:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 .payme-btn-secondary {
-  background-color: var(--pm-surface-subtle);
+  background-color: var(--pm-field);
   color: var(--pm-ink);
   border: 1px solid var(--pm-border);
-  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, border-color 160ms ease;
-}
-
-.payme-btn-secondary:hover:not(:disabled) {
-  border-color: var(--pm-border-strong);
+  transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 160ms ease;
 }
 
 .payme-btn-secondary:active:not(:disabled) {
-  transform: scale(0.975);
+  transform: scale(0.96);
+}
+
+/* Tactile circular keypad button — mirrors _KeypadButton in qr_screen.dart */
+.payme-keypad-btn {
+  width: 66px;
+  height: 66px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  color: var(--pm-ink);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 150ms ease;
+}
+
+@media (min-height: 780px) and (max-width: 639px) {
+  .payme-keypad-btn {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+.payme-keypad-btn:hover {
+  background-color: color-mix(in srgb, var(--pm-brand) 9%, transparent);
+}
+
+.payme-keypad-btn:active {
+  transform: scale(0.86);
+  background-color: color-mix(in srgb, var(--pm-brand) 16%, transparent);
 }
 
 .payme-focus:focus-visible {
   outline: none;
   box-shadow: var(--pm-ring);
-}
-
-/* Remove number spinner arrows if browser adds them */
-.payme-root input[type="number"]::-webkit-inner-spin-button,
-.payme-root input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.payme-root input[type="number"] {
-  -moz-appearance: textfield;
 }
 
 .payme-qr-svg svg {
@@ -210,10 +252,10 @@
   shape-rendering: crispEdges;
 }
 
-/* PayMee scrollbar + root overscroll scoping (never affects portfolio routes) */
+/* Scoped overscroll + scrollbar so portfolio routes stay untouched */
 html:has(.payme-root),
 body:has(.payme-root) {
-  background-color: #f5f5f7;
+  background-color: #f7f8fa;
   color: #111827;
 }
 
@@ -245,18 +287,18 @@ html:has(.payme-root)::-webkit-scrollbar-track,
 
 html:has(.payme-root)::-webkit-scrollbar-thumb,
 .payme-root ::-webkit-scrollbar-thumb {
-  background: rgba(17, 24, 39, 0.18);
+  background: rgba(17, 24, 39, 0.16);
   border: none;
   border-radius: 999px;
 }
 
 html:has(.payme-root[data-theme="dark"])::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.18);
 }
 
 @media (prefers-color-scheme: dark) {
   html:has(.payme-root[data-theme="system"])::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.18);
   }
 }
 

@@ -6,7 +6,7 @@ interface ThemeToggleProps {
 }
 
 /**
- * Compact Apple-inspired adaptation of the PayMee Android APK's animated sun/moon toggle.
+ * Web recreation of PayMee Android's AnimatedThemeToggle (60.67 × 35 dp).
  */
 export function ThemeToggle({ isDark, onToggle }: ThemeToggleProps) {
   return (
@@ -17,58 +17,66 @@ export function ThemeToggle({ isDark, onToggle }: ThemeToggleProps) {
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={onToggle}
-      className="payme-focus relative inline-flex h-[30px] w-[52px] shrink-0 cursor-pointer items-center rounded-full border p-[2.5px] transition-colors duration-300"
+      className="payme-focus relative inline-flex h-[35px] w-[61px] shrink-0 cursor-pointer items-center rounded-full transition-colors duration-300 ease-[cubic-bezier(0.65,0,0.35,1)]"
       style={{
-        backgroundColor: isDark ? "#2B4360" : "#83CBD8",
-        borderColor: isDark ? "rgba(255,255,255,0.14)" : "rgba(17,24,39,0.10)",
+        backgroundColor: isDark ? "#2b4360" : "#83cbd8",
       }}
     >
-      {/* Subtle stars (dark mode) */}
+      {/* Stars (dark mode) */}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 transition-opacity duration-300"
         style={{ opacity: isDark ? 1 : 0 }}
       >
-        <span className="absolute left-[9px] top-[6px] h-[2.5px] w-[2.5px] rounded-full bg-[#DEF8FF]" />
-        <span className="absolute left-[18px] top-[10px] h-[2px] w-[2px] rounded-full bg-[#DEF8FF]/90" />
-        <span className="absolute left-[11px] top-[19px] h-[2px] w-[2px] rounded-full bg-[#DEF8FF]/80" />
-        <span className="absolute left-[20px] top-[22px] h-[1.5px] w-[1.5px] rounded-full bg-[#DEF8FF]/70" />
+        <span className="absolute left-[24px] top-[5px] h-[3px] w-[3px] rounded-full bg-[#def8ff]" />
+        <span className="absolute left-[22px] top-[14px] h-[2.5px] w-[2.5px] rounded-full bg-[#def8ff]/95" />
+        <span className="absolute left-[23px] top-[28px] h-[2px] w-[2px] rounded-full bg-[#def8ff]/85" />
+        <span className="absolute left-[12px] top-[3px] h-[2.5px] w-[2.5px] rounded-full bg-[#def8ff]/90" />
+        <span className="absolute left-[11px] top-[15px] h-[3px] w-[3px] rounded-full bg-[#def8ff]" />
+        <span className="absolute left-[8px] top-[26px] h-[2px] w-[2px] rounded-full bg-[#def8ff]/80" />
+        <span className="absolute left-[5px] top-[7px] h-[2px] w-[2px] rounded-full bg-[#def8ff]/80" />
       </span>
 
-      {/* Soft cloud (light mode) */}
+      {/* Cloud (light mode) */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute right-[5px] bottom-[5px] h-[9px] w-[16px] transition-opacity duration-300"
+        className="pointer-events-none absolute right-[2px] bottom-[8px] h-[15px] w-[21px] transition-opacity duration-300"
         style={{ opacity: isDark ? 0 : 1 }}
       >
-        <span className="absolute bottom-0 left-0 h-[6px] w-[16px] rounded-full bg-white" />
-        <span className="absolute bottom-[3px] left-[2px] h-[6px] w-[6px] rounded-full bg-white" />
-        <span className="absolute bottom-[4px] left-[6px] h-[7px] w-[7px] rounded-full bg-white" />
+        <span className="absolute bottom-0 left-0 h-[8px] w-[19px] rounded-full bg-white" />
+        <span className="absolute bottom-[3px] left-[3px] h-[10px] w-[10px] rounded-full bg-white" />
+        <span className="absolute bottom-[5px] left-[9px] h-[12px] w-[12px] rounded-full bg-white" />
       </span>
 
       {/* Sliding Sun / Moon knob */}
       <span
         aria-hidden="true"
-        className="relative z-10 flex h-[25px] w-[25px] items-center justify-center rounded-full shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        className="absolute top-[2.5px] left-[2.5px] flex h-[30px] w-[30px] items-center justify-center rounded-full transition-transform duration-300 ease-[cubic-bezier(0.65,0,0.35,1)]"
         style={{
-          transform: isDark ? "translateX(22px)" : "translateX(0px)",
-          backgroundColor: isDark ? "#CCE6EE" : "#F8E664",
+          transform: isDark ? "translateX(26px)" : "translateX(0px)",
+          backgroundColor: isDark ? "#cce6ee" : "#f8e664",
         }}
       >
-        {/* Sun core */}
+        {/* Sun layers */}
         <span
-          className="absolute h-[12px] w-[12px] rounded-full bg-[#FCF4B9] transition-opacity duration-200"
+          className="absolute inset-0 flex items-center justify-center transition-opacity duration-300"
           style={{ opacity: isDark ? 0 : 1 }}
-        />
+        >
+          <span className="flex h-[23px] w-[23px] items-center justify-center rounded-full bg-[#f6fef7]/30">
+            <span className="h-[14px] w-[14px] rounded-full bg-[#fcf4b9]" />
+          </span>
+        </span>
         {/* Moon craters */}
         <span
-          className="absolute inset-0 transition-opacity duration-200"
+          className="absolute inset-0 transition-opacity duration-300"
           style={{ opacity: isDark ? 1 : 0 }}
         >
-          <span className="absolute left-[5px] top-[6px] h-[4px] w-[4px] rounded-full bg-[#A6CAD0]" />
-          <span className="absolute left-[13px] top-[4px] h-[3px] w-[3px] rounded-full bg-[#A6CAD0]" />
-          <span className="absolute left-[10px] top-[14px] h-[4.5px] w-[4.5px] rounded-full bg-[#A6CAD0]" />
-          <span className="absolute left-[17px] top-[12px] h-[2.5px] w-[2.5px] rounded-full bg-[#A6CAD0]" />
+          <span className="absolute left-[16px] top-[4px] h-[4.5px] w-[4.5px] rounded-full bg-[#a6cad0]" />
+          <span className="absolute left-[12px] top-[17px] h-[4.5px] w-[4.5px] rounded-full bg-[#a6cad0]" />
+          <span className="absolute left-[7px] top-[9px] h-[2.5px] w-[2.5px] rounded-full bg-[#a6cad0]" />
+          <span className="absolute left-[24px] top-[17px] h-[2.5px] w-[2.5px] rounded-full bg-[#a6cad0]" />
+          <span className="absolute left-[7px] top-[22px] h-[2.5px] w-[2.5px] rounded-full bg-[#a6cad0]" />
+          <span className="absolute left-[22px] top-[10px] h-[3.5px] w-[3.5px] rounded-full bg-[#a6cad0]" />
         </span>
       </span>
     </button>
