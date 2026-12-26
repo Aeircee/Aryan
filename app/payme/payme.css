@@ -1,0 +1,271 @@
+/* ═══════════════════════════════════════════════════════════════
+   PayMee Scoped Design System
+   Preserves PayMee's #5EFF4F brand identity from the Android APK
+   with Apple-grade typography, clarity, and subtle elevation.
+   All selectors stay scoped under .payme-root.
+   ═══════════════════════════════════════════════════════════════ */
+
+.payme-root {
+  --pm-brand: #5eff4f;
+  --pm-brand-hover: #52f043;
+  --pm-brand-press: #46e038;
+  --pm-brand-ink: #071207;
+  --pm-mint: #34c759;
+
+  /* Light theme defaults matching PayMee APK */
+  --pm-bg: #f5f5f7;
+  --pm-surface: #ffffff;
+  --pm-surface-subtle: #f2f3f5;
+  --pm-surface-elevated: #ffffff;
+  --pm-ink: #111827;
+  --pm-ink-secondary: #4b5563;
+  --pm-ink-muted: #6b7280;
+  --pm-border: rgba(17, 24, 39, 0.08);
+  --pm-border-strong: rgba(17, 24, 39, 0.14);
+  --pm-accent-text: #137a27;
+  --pm-accent-soft: rgba(94, 255, 79, 0.18);
+  --pm-danger: #d92d20;
+  --pm-danger-soft: rgba(217, 45, 32, 0.08);
+  --pm-amber-text: #92400e;
+  --pm-amber-bg: rgba(245, 158, 11, 0.12);
+  --pm-amber-border: rgba(245, 158, 11, 0.28);
+  --pm-shadow-card: 0 1px 2px rgba(17, 24, 39, 0.04), 0 10px 30px rgba(17, 24, 39, 0.045);
+  --pm-shadow-nav: 0 2px 6px rgba(17, 24, 39, 0.05), 0 12px 32px rgba(17, 24, 39, 0.08);
+  --pm-shadow-cta: 0 6px 20px rgba(94, 255, 79, 0.34);
+  --pm-shadow-qr: 0 4px 16px rgba(17, 24, 39, 0.07);
+  --pm-ring: 0 0 0 3px rgba(52, 199, 89, 0.28);
+  --pm-backdrop: rgba(17, 24, 39, 0.38);
+
+  color-scheme: light;
+  font-family: var(--font-payme-text), -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  background-color: var(--pm-bg);
+  color: var(--pm-ink);
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition: background-color 240ms ease, color 240ms ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  .payme-root[data-theme="system"] {
+    --pm-bg: #090a0c;
+    --pm-surface: #15171c;
+    --pm-surface-subtle: #1d2027;
+    --pm-surface-elevated: #191c22;
+    --pm-ink: #f9fafb;
+    --pm-ink-secondary: #cbd5e1;
+    --pm-ink-muted: #98a2b3;
+    --pm-border: rgba(255, 255, 255, 0.085);
+    --pm-border-strong: rgba(255, 255, 255, 0.16);
+    --pm-accent-text: #5eff4f;
+    --pm-accent-soft: rgba(94, 255, 79, 0.14);
+    --pm-danger: #ff6b63;
+    --pm-danger-soft: rgba(255, 107, 99, 0.14);
+    --pm-amber-text: #fcd34d;
+    --pm-amber-bg: rgba(245, 158, 11, 0.14);
+    --pm-amber-border: rgba(252, 211, 77, 0.25);
+    --pm-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 36px rgba(0, 0, 0, 0.32);
+    --pm-shadow-nav: 0 4px 20px rgba(0, 0, 0, 0.45);
+    --pm-shadow-cta: 0 8px 26px rgba(94, 255, 79, 0.22);
+    --pm-shadow-qr: 0 10px 28px rgba(0, 0, 0, 0.35);
+    --pm-ring: 0 0 0 3px rgba(94, 255, 79, 0.32);
+    --pm-backdrop: rgba(0, 0, 0, 0.65);
+    color-scheme: dark;
+  }
+}
+
+.payme-root[data-theme="dark"] {
+  --pm-bg: #090a0c;
+  --pm-surface: #15171c;
+  --pm-surface-subtle: #1d2027;
+  --pm-surface-elevated: #191c22;
+  --pm-ink: #f9fafb;
+  --pm-ink-secondary: #cbd5e1;
+  --pm-ink-muted: #98a2b3;
+  --pm-border: rgba(255, 255, 255, 0.085);
+  --pm-border-strong: rgba(255, 255, 255, 0.16);
+  --pm-accent-text: #5eff4f;
+  --pm-accent-soft: rgba(94, 255, 79, 0.14);
+  --pm-danger: #ff6b63;
+  --pm-danger-soft: rgba(255, 107, 99, 0.14);
+  --pm-amber-text: #fcd34d;
+  --pm-amber-bg: rgba(245, 158, 11, 0.14);
+  --pm-amber-border: rgba(252, 211, 77, 0.25);
+  --pm-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 36px rgba(0, 0, 0, 0.32);
+  --pm-shadow-nav: 0 4px 20px rgba(0, 0, 0, 0.45);
+  --pm-shadow-cta: 0 8px 26px rgba(94, 255, 79, 0.22);
+  --pm-shadow-qr: 0 10px 28px rgba(0, 0, 0, 0.35);
+  --pm-ring: 0 0 0 3px rgba(94, 255, 79, 0.32);
+  --pm-backdrop: rgba(0, 0, 0, 0.65);
+  color-scheme: dark;
+}
+
+.payme-root ::selection {
+  background: var(--pm-brand);
+  color: var(--pm-brand-ink);
+}
+
+.payme-display {
+  font-family: var(--font-payme-display), -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+}
+
+.payme-card {
+  background-color: var(--pm-surface);
+  border: 1px solid var(--pm-border);
+  box-shadow: var(--pm-shadow-card);
+  border-radius: 26px;
+}
+
+.payme-field {
+  background-color: var(--pm-surface-subtle);
+  border: 1px solid transparent;
+  color: var(--pm-ink);
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.payme-field::placeholder {
+  color: var(--pm-ink-muted);
+  opacity: 0.78;
+}
+
+.payme-field:hover:not(:focus) {
+  border-color: var(--pm-border-strong);
+}
+
+.payme-field:focus {
+  outline: none;
+  background-color: var(--pm-surface);
+  border-color: var(--pm-mint);
+  box-shadow: var(--pm-ring);
+}
+
+.payme-field[aria-invalid="true"] {
+  border-color: var(--pm-danger);
+}
+
+.payme-field[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.22);
+}
+
+.payme-btn-primary {
+  background-color: var(--pm-brand);
+  color: var(--pm-brand-ink);
+  box-shadow: var(--pm-shadow-cta);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+}
+
+.payme-btn-primary:hover:not(:disabled) {
+  background-color: var(--pm-brand-hover);
+}
+
+.payme-btn-primary:active:not(:disabled) {
+  background-color: var(--pm-brand-press);
+  transform: scale(0.985);
+}
+
+.payme-btn-primary:disabled {
+  background-color: var(--pm-surface-subtle);
+  color: var(--pm-ink-muted);
+  box-shadow: none;
+  border: 1px solid var(--pm-border);
+  cursor: not-allowed;
+}
+
+.payme-btn-secondary {
+  background-color: var(--pm-surface-subtle);
+  color: var(--pm-ink);
+  border: 1px solid var(--pm-border);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, border-color 160ms ease;
+}
+
+.payme-btn-secondary:hover:not(:disabled) {
+  border-color: var(--pm-border-strong);
+}
+
+.payme-btn-secondary:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.payme-focus:focus-visible {
+  outline: none;
+  box-shadow: var(--pm-ring);
+}
+
+/* Remove number spinner arrows if browser adds them */
+.payme-root input[type="number"]::-webkit-inner-spin-button,
+.payme-root input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.payme-root input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.payme-qr-svg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  shape-rendering: crispEdges;
+}
+
+/* PayMee scrollbar + root overscroll scoping (never affects portfolio routes) */
+html:has(.payme-root),
+body:has(.payme-root) {
+  background-color: #f5f5f7;
+  color: #111827;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:has(.payme-root[data-theme="system"]),
+  body:has(.payme-root[data-theme="system"]) {
+    background-color: #090a0c;
+    color: #f9fafb;
+  }
+}
+
+html:has(.payme-root[data-theme="dark"]),
+body:has(.payme-root[data-theme="dark"]) {
+  background-color: #090a0c;
+  color: #f9fafb;
+}
+
+html:has(.payme-root)::-webkit-scrollbar,
+.payme-root ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+html:has(.payme-root)::-webkit-scrollbar-track,
+.payme-root ::-webkit-scrollbar-track {
+  background: transparent;
+  border-left: none;
+}
+
+html:has(.payme-root)::-webkit-scrollbar-thumb,
+.payme-root ::-webkit-scrollbar-thumb {
+  background: rgba(17, 24, 39, 0.18);
+  border: none;
+  border-radius: 999px;
+}
+
+html:has(.payme-root[data-theme="dark"])::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:has(.payme-root[data-theme="system"])::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .payme-root,
+  .payme-root *,
+  .payme-root *::before,
+  .payme-root *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
