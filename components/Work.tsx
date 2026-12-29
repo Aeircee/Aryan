@@ -1,203 +1,376 @@
-'use client';
+"use client";
 
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { gsap } from 'gsap';
+import React, { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
 
-// 1. Seedha images import kar rahe hain (Next.js automatically process karega aur dimensions nikalega)
-import c1 from '../assets/images/c1.png';
-import c2 from '../assets/images/c2.png';
-import c3 from '../assets/images/c3.png';
-import c4 from '../assets/images/c4.png';
-import c5 from '../assets/images/c5.png';
-import c6 from '../assets/images/c6.png';
-import c7 from '../assets/images/c7.png';
-import c8 from '../assets/images/c8.png';
-import c9 from '../assets/images/c9.png';
-import c10 from '../assets/images/c10.png';
+import { SHOWCASE_APPS, type ShowcaseAppMeta } from "./showcase/apps-data";
+import IPhoneFrame from "./showcase/IPhoneFrame";
+import ScreenPager from "./showcase/ScreenPager";
+import PulseApp from "./showcase/apps/PulseApp";
+import CrispCoApp from "./showcase/apps/CrispCoApp";
+import RoastwayApp from "./showcase/apps/RoastwayApp";
+import KuberApp from "./showcase/apps/KuberApp";
+import TimberApp from "./showcase/apps/TimberApp";
+import VerdaApp from "./showcase/apps/VerdaApp";
+import VitalsApp from "./showcase/apps/VitalsApp";
 
-// ----------------------------------------------------
-// 2. Utility Hooks
-// ----------------------------------------------------
-const useMedia = (queries: string[], values: number[], defaultValue: number) => {
-  const [value, setValue] = useState(defaultValue);
-  useEffect(() => {
-    const handler = () => {
-      const match = queries.findIndex(q => matchMedia(q).matches);
-      setValue(match !== -1 ? values[match] : defaultValue);
-    };
-    handler();
-    queries.forEach(q => matchMedia(q).addEventListener('change', handler));
-    return () => queries.forEach(q => matchMedia(q).removeEventListener('change', handler));
-  }, [queries, values, defaultValue]);
-  return value;
-};
+const TOTAL_SLIDES = SHOWCASE_APPS.length;
+const LAST_INDEX = TOTAL_SLIDES - 1;
+const PROGRESS_START = 0.03;
+const PROGRESS_END = 0.97;
 
-const useMeasure = <T extends HTMLElement>() => {
-  const ref = useRef<T | null>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
+const MAGNET_K = 6.2;
+const TANH_HALF_K = Math.tanh(MAGNET_K * 0.5);
 
-  useLayoutEffect(() => {
-    if (!ref.current) return;
-    const observer = new ResizeObserver(([entry]) => {
-      setSize({ width: entry.contentRect.width, height: entry.contentRect.height });
-    });
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-
-  return [ref, size] as const;
-};
-
-// ----------------------------------------------------
-// 3. Masonry Component
-// ----------------------------------------------------
-interface Item {
-  id: string;
-  img: string; 
-  url: string;
-  width: number; 
-  height: number; 
+function applyMagneticDetent(progress: number): number {
+  const clamped = Math.max(0, Math.min(1, progress));
+  const scaled = clamped * LAST_INDEX;
+  const idx = Math.min(LAST_INDEX - 1, Math.floor(scaled));
+  const t = scaled - idx;
+  const magnetized =
+    0.5 + (0.5 * Math.tanh((t - 0.5) * MAGNET_K)) / TANH_HALF_K;
+  return (idx + magnetized) / LAST_INDEX;
 }
 
-const Masonry: React.FC<{ items: Item[] }> = ({ items }) => {
-  const columns = useMedia(
-    ['(min-width:1500px)', '(min-width:1024px)', '(min-width:768px)', '(min-width:640px)'],
-    [5, 4, 3, 2],
-    1
-  );
+// Default landing screen index for each app (showcases the strongest hero screen first)
+const INITIAL_SCREENS: Record<string, number> = {
+  ecg: 0, // Hero: ECG Results
+  snacks: 0, // Hero: Browse Best Of Snacks
+  coffee: 1, // Hero: Home Menu (iconic center shot)
+  fintech: 1, // Hero: Balance & Transactions (center shot)
+  furniture: 1, // Hero: Exclusive green velvet chair (center elevated shot)
+  supplements: 0, // Single hero screen
+  telemedicine: 0, // Hero: Health Overview with real 3D blue lungs + SpO2
+};
 
-  const [containerRef, { width }] = useMeasure<HTMLDivElement>();
+function renderAppScreen(
+  id: string,
+  activeScreen: number,
+  onScreenChange: (idx: number) => void
+) {
+  switch (id) {
+    case "ecg":
+      return <PulseApp activeScreen={activeScreen} onScreenChange={onScreenChange} />;
+    case "snacks":
+      return <CrispCoApp activeScreen={activeScreen} onScreenChange={onScreenChange} />;
+    case "coffee":
+      return <RoastwayApp activeScreen={activeScreen} onScreenChange={onScreenChange} />;
+    case "fintech":
+      return <KuberApp activeScreen={activeScreen} onScreenChange={onScreenChange} />;
+    case "furniture":
+      return <TimberApp activeScreen={activeScreen} onScreenChange={onScreenChange} />;
+    case "supplements":
+      return <VerdaApp />;
+    case "telemedicine":
+      return <VitalsApp activeScreen={activeScreen} onScreenChange={onScreenChange} />;
+    default:
+      return null;
+  }
+}
 
-  const masonryData = useMemo(() => {
-    if (!width) return { grid: [], containerHeight: 0, totalGridWidth: 0 };
-    
-    const colHeights = new Array(columns).fill(0);
-    const gap = 24; // Images ke beech ki spacing
-    const totalGaps = (columns - 1) * gap;
-    
-    // Max width jo grid le sakta hai
-    const maxAvailableWidth = Math.min(width, 1280); 
-    const columnWidth = (maxAvailableWidth - totalGaps) / columns;
+/* Stateful black iPhone slide — auto-cycles screens automatically when visible (pauses on hover / reduced motion) */
+function PhoneUnit({
+  app,
+  heightStyle,
+  maxWidth,
+}: {
+  app: ShowcaseAppMeta;
+  heightStyle: string;
+  maxWidth?: string;
+}) {
+  const unitRef = useRef<HTMLDivElement | null>(null);
+  const isInView = useInView(unitRef, { amount: 0.35 });
+  const reducedMotion = Boolean(useReducedMotion());
+  const [hovered, setHovered] = useState(false);
+  const [screenIdx, setScreenIdx] = useState(INITIAL_SCREENS[app.id] ?? 0);
 
-    const grid = items.map(child => {
-      const col = colHeights.indexOf(Math.min(...colHeights));
-      const x = col * (columnWidth + gap);
-      const y = colHeights[col];
+  // Auto-advance through multiple screens without requiring taps
+  // Using setTimeout keyed on screenIdx resets the timer cleanly if user taps a dot or tab
+  useEffect(() => {
+    if (app.screenCount <= 1 || !isInView || hovered || reducedMotion) return;
+    const timer = window.setTimeout(() => {
+      setScreenIdx((prev) => (prev + 1) % app.screenCount);
+    }, 3500);
+    return () => window.clearTimeout(timer);
+  }, [app.screenCount, hovered, isInView, reducedMotion, screenIdx]);
 
-      // PERFECT ASPECT RATIO: Image crop nahi hogi
-      const aspectRatio = child.height / child.width;
-      const renderedHeight = columnWidth * aspectRatio;
-
-      colHeights[col] += renderedHeight + gap;
-
-      return { ...child, x, y, w: columnWidth, h: renderedHeight };
-    });
-
-    const containerHeight = Math.max(...colHeights);
-    
-    // Exact total width nikal rahe hain taaki CSS isko center kar sake
-    const totalGridWidth = (columns * columnWidth) + totalGaps;
-
-    return { grid, containerHeight, totalGridWidth };
-  }, [columns, items, width]);
-
-  const hasMounted = useRef(false);
-
-  useLayoutEffect(() => {
-    if (masonryData.grid.length === 0) return;
-
-    if (!hasMounted.current) {
-      gsap.fromTo(
-        '.masonry-item',
-        { opacity: 0, y: 80 },
-        { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }
-      );
-      hasMounted.current = true;
-    }
-  }, [masonryData.grid]);
+  const statusBarTone = app.screenTones?.[screenIdx] ?? app.statusBarTone;
+  const screenBg = app.screenBgs?.[screenIdx] ?? app.screenBg;
 
   return (
-    // Outer container full width measure karega
-    <div ref={containerRef} className="w-full">
-      {/* Inner container exact width lega aur mx-auto se perfectly center hoga */}
-      <div 
-        className="relative mx-auto" 
-        style={{ 
-          width: masonryData.totalGridWidth > 0 ? `${masonryData.totalGridWidth}px` : '100%',
-          height: `${masonryData.containerHeight}px` 
+    <div
+      ref={unitRef}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className="flex flex-col items-center"
+    >
+      <IPhoneFrame
+        statusBarTone={statusBarTone}
+        screenBg={screenBg}
+        appLabel={app.title}
+        style={{
+          height: heightStyle,
+          width: `calc(${heightStyle} * 418 / 872)`,
+          ...(maxWidth ? { maxWidth } : {}),
         }}
       >
-        {masonryData.grid.map(item => (
+        {renderAppScreen(app.id, screenIdx, setScreenIdx)}
+      </IPhoneFrame>
+
+      <ScreenPager
+        count={app.screenCount}
+        active={screenIdx}
+        onChange={setScreenIdx}
+        label={app.title}
+      />
+    </div>
+  );
+}
+
+function DesktopSlide({
+  app,
+  index,
+  magneticProgress,
+  reducedMotion,
+}: {
+  app: ShowcaseAppMeta;
+  index: number;
+  magneticProgress: MotionValue<number>;
+  reducedMotion: boolean;
+}) {
+  const center = index / LAST_INDEX;
+  const step = 1 / LAST_INDEX;
+
+  const phoneY = useTransform(
+    magneticProgress,
+    [center - step, center, center + step],
+    reducedMotion ? [0, 0, 0] : [20, 0, -14]
+  );
+  const phoneScale = useTransform(
+    magneticProgress,
+    [center - step, center, center + step],
+    reducedMotion ? [1, 1, 1] : [0.9, 1, 0.9]
+  );
+  const phoneRotateY = useTransform(
+    magneticProgress,
+    [center - step, center, center + step],
+    reducedMotion ? [0, 0, 0] : [-9, 0, 9]
+  );
+  const phoneOpacity = useTransform(
+    magneticProgress,
+    [center - step * 0.95, center, center + step * 0.95],
+    [0.44, 1, 0.44]
+  );
+
+  return (
+    <div
+      className="relative flex h-full shrink-0 items-center justify-center overflow-hidden"
+      style={{ width: `${100 / TOTAL_SLIDES}%`, perspective: "1800px" }}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: `radial-gradient(520px 520px at 50% 49%, ${app.ambientGlow} 0%, rgba(255,255,255,0.03) 34%, transparent 68%)`,
+        }}
+      />
+
+      <motion.div
+        className="relative z-10"
+        style={{
+          y: phoneY,
+          scale: phoneScale,
+          rotateY: phoneRotateY,
+          opacity: phoneOpacity,
+          transformStyle: "preserve-3d",
+          willChange: "transform, opacity",
+        }}
+      >
+        <PhoneUnit app={app} heightStyle="clamp(490px, 76dvh, 728px)" />
+      </motion.div>
+    </div>
+  );
+}
+
+function MobileShowcase() {
+  return (
+    <div className="relative w-full bg-black py-10 md:hidden">
+      <div
+        className="showcase-no-scrollbar flex w-full snap-x snap-mandatory overflow-x-auto scroll-smooth"
+        aria-label="Mobile application showcase"
+      >
+        {SHOWCASE_APPS.map((app) => (
           <div
-            key={item.id}
-            data-key={item.id}
-            // Shadow hata di aur sirf scale-up (enlarge) effect rakha
-            className="masonry-item absolute box-border cursor-pointer rounded-[14px] transition-transform duration-300 ease-out hover:scale-[1.04] hover:z-10"
-            style={{ 
-              left: `${item.x}px`, 
-              top: `${item.y}px`, 
-              width: `${item.w}px`, 
-              height: `${item.h}px`,
-              willChange: 'transform',
-            }}
-            onClick={() => window.open(item.url, '_blank', 'noopener')}
+            key={app.id}
+            className="relative flex w-full shrink-0 snap-center items-center justify-center px-6 py-4"
           >
-            {/* Native img tag bina crop ke */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={item.img}
-              alt={`Work ${item.id}`}
-              className="w-full h-full block rounded-[14px] object-cover" 
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background: `radial-gradient(300px 300px at 50% 49%, ${app.ambientGlow} 0%, rgba(255,255,255,0.025) 38%, transparent 72%)`,
+              }}
             />
+
+            <div className="relative z-10">
+              <PhoneUnit
+                app={app}
+                heightStyle="min(70svh, 610px)"
+                maxWidth="82vw"
+              />
+            </div>
           </div>
         ))}
       </div>
     </div>
   );
-};
+}
 
-// ----------------------------------------------------
-// 4. Main Work Page
-// ----------------------------------------------------
+function DesktopShowcase() {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const reducedMotion = Boolean(useReducedMotion());
 
-const workItems: Item[] = [
-  { id: "c1", img: c1.src, url: "#", width: c1.width, height: c1.height },
-  { id: "c2", img: c2.src, url: "#", width: c2.width, height: c2.height },
-  { id: "c3", img: c3.src, url: "#", width: c3.width, height: c3.height },
-  { id: "c4", img: c4.src, url: "#", width: c4.width, height: c4.height },
-  { id: "c5", img: c5.src, url: "#", width: c5.width, height: c5.height },
-  { id: "c6", img: c6.src, url: "#", width: c6.width, height: c6.height },
-  { id: "c7", img: c7.src, url: "#", width: c7.width, height: c7.height },
-  { id: "c8", img: c8.src, url: "#", width: c8.width, height: c8.height },
-  { id: "c9", img: c9.src, url: "#", width: c9.width, height: c9.height },
-  { id: "c10", img: c10.src, url: "#", width: c10.width, height: c10.height },
-];
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end end"],
+  });
 
-const Work = () => {
-  const textRef = useRef<HTMLHeadingElement>(null);
+  const normalized = useTransform(
+    scrollYProgress,
+    [PROGRESS_START, PROGRESS_END],
+    [0, 1]
+  );
 
-  useLayoutEffect(() => {
-    if (textRef.current) {
-      gsap.fromTo(
-        textRef.current,
-        { opacity: 0, y: 50, scale: 0.9 },
-        { opacity: 1, y: 0, scale: 1, duration: 1.5, ease: 'power4.out' }
-      );
-    }
-  }, []);
+  const magneticTarget = useTransform(normalized, (v) =>
+    reducedMotion ? Math.max(0, Math.min(1, v)) : applyMagneticDetent(v)
+  );
+
+  const magneticProgress = useSpring(magneticTarget, {
+    stiffness: 150,
+    damping: 26,
+    mass: 0.32,
+  });
+
+  const activeProgress = reducedMotion ? magneticTarget : magneticProgress;
+
+  const trackX = useTransform(
+    activeProgress,
+    [0, 1],
+    ["0%", `-${(LAST_INDEX / TOTAL_SLIDES) * 100}%`]
+  );
+
+  useEffect(() => {
+    if (reducedMotion) return;
+
+    let settleTimer: ReturnType<typeof setTimeout> | null = null;
+    let isAutoSettling = false;
+
+    const clearTimer = () => {
+      if (settleTimer) {
+        clearTimeout(settleTimer);
+        settleTimer = null;
+      }
+      isAutoSettling = false;
+    };
+
+    const scheduleSettle = () => {
+      if (isAutoSettling) return;
+      if (settleTimer) clearTimeout(settleTimer);
+
+      settleTimer = setTimeout(() => {
+        const el = containerRef.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const scrollable = el.offsetHeight - window.innerHeight;
+        if (scrollable <= 0) return;
+
+        const scrolledInside = -rect.top;
+        const rawProgress = scrolledInside / scrollable;
+        if (rawProgress <= 0.015 || rawProgress >= 0.985) return;
+
+        const norm = Math.max(
+          0,
+          Math.min(1, (rawProgress - PROGRESS_START) / (PROGRESS_END - PROGRESS_START))
+        );
+        const slidePos = norm * LAST_INDEX;
+        const nearest = Math.round(slidePos);
+
+        if (Math.abs(slidePos - nearest) > 0.035) {
+          const targetNorm = nearest / LAST_INDEX;
+          const targetProgress =
+            PROGRESS_START + targetNorm * (PROGRESS_END - PROGRESS_START);
+          const containerDocTop = window.scrollY + rect.top;
+          const targetY = containerDocTop + targetProgress * scrollable;
+
+          isAutoSettling = true;
+          window.scrollTo({ top: targetY, behavior: "smooth" });
+          setTimeout(() => {
+            isAutoSettling = false;
+          }, 520);
+        }
+      }, 220);
+    };
+
+    window.addEventListener("scroll", scheduleSettle, { passive: true });
+    window.addEventListener("wheel", clearTimer, { passive: true });
+    window.addEventListener("touchstart", clearTimer, { passive: true });
+    window.addEventListener("keydown", clearTimer, { passive: true });
+
+    return () => {
+      clearTimer();
+      window.removeEventListener("scroll", scheduleSettle);
+      window.removeEventListener("wheel", clearTimer);
+      window.removeEventListener("touchstart", clearTimer);
+      window.removeEventListener("keydown", clearTimer);
+    };
+  }, [reducedMotion]);
 
   return (
-    <section className="w-full min-h-screen bg-black px-4 md:px-8 pb-24 overflow-x-hidden flex flex-col items-center">
-      
-      
-
-      {/* Masonry Images Container - Main layout wrapper */}
-      <div className="w-full max-w-7xl mx-auto mt-8 flex justify-center">
-        <Masonry items={workItems} />
+    <div
+      ref={containerRef}
+      className="relative hidden w-full bg-black md:block"
+      style={{ height: `${100 + LAST_INDEX * 94}vh` }}
+    >
+      <div className="sticky top-0 h-screen w-full overflow-hidden bg-black">
+        <motion.div
+          className="flex h-full will-change-transform"
+          style={{
+            width: `${TOTAL_SLIDES * 100}%`,
+            x: trackX,
+          }}
+        >
+          {SHOWCASE_APPS.map((app, index) => (
+            <DesktopSlide
+              key={app.id}
+              app={app}
+              index={index}
+              magneticProgress={activeProgress}
+              reducedMotion={reducedMotion}
+            />
+          ))}
+        </motion.div>
       </div>
+    </div>
+  );
+}
 
+export default function Work() {
+  return (
+    <section
+      id="work-showcase"
+      aria-label="Selected iOS Application Designs"
+      className="relative w-full bg-black"
+    >
+      <DesktopShowcase />
+      <MobileShowcase />
     </section>
   );
-};
-
-export default Work;
+}

@@ -5,7 +5,6 @@ import Component0 from "@/components/Component0";
 import Intro from "@/components/intro";
 import Social from "@/components/Social";
 import Work from "@/components/Work";
-import Research from "@/components/Research";
 import ConnectWithMe from "@/components/ConnectWithMe";
 import Footer from "@/components/Footer";
 export default function Home() {
@@ -30,7 +29,6 @@ export default function Home() {
       <Intro />
       <Social />
       <Work />
-      <Research />
       <ConnectWithMe />
       <Footer />
     </main>

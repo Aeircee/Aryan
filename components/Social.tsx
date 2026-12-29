@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 
 import githubImg from "../assets/images/github.png";
 import linkedinImg from "../assets/images/linkedin.png";
 import dccImg from "../assets/images/dcc.png";
+import TextMorph from "./TextMorph";
 
 type Card = {
   title: string;
   alt: string;
-  image: any;
+  image: StaticImageData;
   bg: string;
   link: string;
   rel: string;
@@ -43,14 +44,13 @@ const CARDS: Card[] = [
   },
 ];
 
+const MORPH_WORDS = ["Work", "Create", "Design", "Build", "Imagine"];
+
 export default function Social() {
   const sectionRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const workSectionRef = useRef<HTMLDivElement | null>(null);
-  
-  const [bgColor, setBgColor] = useState("#000000"); 
-  const [fillPercentage, setFillPercentage] = useState(0); 
+  const [bgColor, setBgColor] = useState("#000000");
 
-  // 1. Background Color Change Logic
+  // Background Color Change Logic (preserved untouched)
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -62,7 +62,7 @@ export default function Social() {
         });
       },
       {
-        threshold: 0.5, 
+        threshold: 0.3,
       }
     );
 
@@ -71,29 +71,6 @@ export default function Social() {
     });
 
     return () => observer.disconnect();
-  }, []);
-
-  // 2. Right to Left Fill Logic (Fixed perfectly for centered text)
-  useEffect(() => {
-    const handleScroll = () => {
-      if (!workSectionRef.current) return;
-      
-      const rect = workSectionRef.current.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
-      
-      const startPoint = windowHeight / 2;
-      let percent = ((startPoint - rect.top) / startPoint) * 100;
-      
-      // Percentage ko 0 aur 100 ke beech lock kar diya
-      percent = Math.max(0, Math.min(100, percent));
-      
-      setFillPercentage(percent);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    handleScroll(); // Initial load pe calculation
-    
-    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   return (
@@ -116,7 +93,6 @@ export default function Social() {
       <div className="w-full">
         {CARDS.map((card, index) => (
           <div key={card.title} className="w-full">
-            
             {/* CARDS WALE TRIGGER ZONE - Mobile pe 75vh, Desktop pe 100vh (h-screen) */}
             <div
               ref={(el) => {
@@ -125,7 +101,7 @@ export default function Social() {
               data-bg={card.bg}
               className="flex h-[75vh] md:h-screen w-full items-center justify-center px-4 md:px-0"
             >
-              <a 
+              <a
                 href={card.link}
                 target="_blank"
                 rel={card.rel}
@@ -143,36 +119,23 @@ export default function Social() {
 
             {/* Gap between cards - Mobile pe 10vh, Desktop pe 30vh */}
             <div className="h-[10vh] md:h-[30vh] w-full" />
-            
           </div>
         ))}
       </div>
 
-      {/* BOTTOM BLACK TRIGGER ZONE & WORK TEXT */}
+      {/* BOTTOM BLACK TRIGGER ZONE — Text Morph (Work / Create / Design / Build / Imagine) */}
       <div
         ref={(el) => {
-          sectionRefs.current[CARDS.length + 1] = el; 
-          workSectionRef.current = el; // Scroll effect track karne ke liye
+          sectionRefs.current[CARDS.length + 1] = el;
         }}
         data-bg="#000000"
-        className="relative flex h-[80vh] md:h-[100vh] w-full items-center justify-center overflow-hidden"
+        className="relative flex h-[78vh] md:h-screen w-full items-center justify-center overflow-hidden px-4"
       >
-        <h2
-          // 'pr-4 md:pr-8' 'K' ko katne se bachayega
-          className="font-black uppercase tracking-tighter pr-4 md:pr-8"
-          style={{
-            // Mobile responsive sizing: min 60px, prefer 22vw, max 40vh
-            fontSize: "clamp(60px, 22vw, 40vh)", 
-            color: "transparent",
-            
-            // Background gradient for text fill: Right to Left
-            backgroundImage: `linear-gradient(to left, #ffffff ${fillPercentage}%, #222222 ${fillPercentage}%)`,
-            WebkitBackgroundClip: "text",
-            backgroundClip: "text",
-          }}
-        >
-          Work
-        </h2>
+        <TextMorph
+          words={MORPH_WORDS}
+          interval={2300}
+          className="text-[clamp(58px,16vw,210px)]"
+        />
       </div>
     </section>
   );

@@ -179,7 +179,7 @@ export default function Component0() {
       ref={sectionRef}
       className="relative w-full h-[140vh] bg-[#050505]"
     >
-      <div className="sticky top-0 h-screen w-full flex items-center justify-center relative overflow-visible">
+      <div className="relative h-screen w-full flex items-center justify-center overflow-visible">
         <div className="relative w-full flex flex-col items-center justify-center -translate-y-[4%]">
           <motion.h2
             initial={{ opacity: 0, y: 50, scale: 0.96, filter: "blur(12px)" }}

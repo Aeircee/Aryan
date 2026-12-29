@@ -32,7 +32,7 @@ const config: Config = {
 
       // ─── TYPOGRAPHY ──────────────────────────────────────────────────────────
       fontFamily: {
-        sans:  ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans:  ["var(--font-sans)", "\"SF Pro Display\"", "-apple-system", "BlinkMacSystemFont", "system-ui", "sans-serif"],
         mono:  [
           "\"Courier Prime\"",
           "\"Fira Code\"",
@@ -40,8 +40,7 @@ const config: Config = {
           "Courier",
           "monospace",
         ],
-        // Keep SF Pro variable if ever used
-        sfpro: ["var(--font-sf-pro)", "ui-sans-serif", "sans-serif"],
+        sfpro: ["var(--font-sans)", "\"SF Pro Display\"", "-apple-system", "BlinkMacSystemFont", "system-ui", "sans-serif"],
       },
 
       // ─── SPACING TOKENS ──────────────────────────────────────────────────────

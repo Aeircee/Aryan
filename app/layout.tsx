@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
-import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
 import {
   PERSON_NAME,
@@ -9,7 +9,20 @@ import {
   buildStructuredData,
 } from "@/lib/seo";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
+const sfProDisplay = localFont({
+  src: [
+    { path: "../assets/fonts/SF-Pro-Display-Light.otf", weight: "300", style: "normal" },
+    { path: "../assets/fonts/SF-Pro-Display-Regular.otf", weight: "400", style: "normal" },
+    { path: "../assets/fonts/SF-Pro-Display-Medium.otf", weight: "500", style: "normal" },
+    { path: "../assets/fonts/SF-Pro-Display-Semibold.otf", weight: "600", style: "normal" },
+    { path: "../assets/fonts/SF-Pro-Display-Bold.otf", weight: "700", style: "normal" },
+    { path: "../assets/fonts/SF-Pro-Display-Heavy.otf", weight: "800", style: "normal" },
+    { path: "../assets/fonts/SF-Pro-Display-Black.otf", weight: "900", style: "normal" },
+  ],
+  variable: "--font-sans",
+  display: "swap",
+  fallback: ["-apple-system", "BlinkMacSystemFont", "system-ui", "sans-serif"],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -78,7 +91,7 @@ export default function RootLayout({
 
   return (
     // 'h-full' hata diya hai taaki height restrict na ho
-    <html lang="en" className={cn("antialiased", "font-sans", geist.variable)} suppressHydrationWarning>
+    <html lang="en" className={cn("antialiased", "font-sans", sfProDisplay.variable)} suppressHydrationWarning>
       <body className="min-h-screen bg-black text-white font-sans">
         <script
           type="application/ld+json"
