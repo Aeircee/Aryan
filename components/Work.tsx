@@ -80,14 +80,16 @@ function renderAppScreen(
 function PhoneUnit({
   app,
   heightStyle,
-  maxWidth,
+  widthStyle,
+  isFocused = true,
 }: {
   app: ShowcaseAppMeta;
-  heightStyle: string;
-  maxWidth?: string;
+  heightStyle?: string;
+  widthStyle?: string;
+  isFocused?: boolean;
 }) {
   const unitRef = useRef<HTMLDivElement | null>(null);
-  const isInView = useInView(unitRef, { amount: 0.35 });
+  const isInView = useInView(unitRef, { amount: 0.15 });
   const reducedMotion = Boolean(useReducedMotion());
   const [hovered, setHovered] = useState(false);
   const [screenIdx, setScreenIdx] = useState(INITIAL_SCREENS[app.id] ?? 0);
@@ -95,15 +97,30 @@ function PhoneUnit({
   // Auto-advance through multiple screens without requiring taps
   // Using setTimeout keyed on screenIdx resets the timer cleanly if user taps a dot or tab
   useEffect(() => {
-    if (app.screenCount <= 1 || !isInView || hovered || reducedMotion) return;
+    if (
+      app.screenCount <= 1 ||
+      !isInView ||
+      !isFocused ||
+      hovered ||
+      reducedMotion
+    ) {
+      return;
+    }
     const timer = window.setTimeout(() => {
       setScreenIdx((prev) => (prev + 1) % app.screenCount);
     }, 3500);
     return () => window.clearTimeout(timer);
-  }, [app.screenCount, hovered, isInView, reducedMotion, screenIdx]);
+  }, [app.screenCount, hovered, isFocused, isInView, reducedMotion, screenIdx]);
 
   const statusBarTone = app.screenTones?.[screenIdx] ?? app.statusBarTone;
   const screenBg = app.screenBgs?.[screenIdx] ?? app.screenBg;
+
+  const frameStyle: React.CSSProperties = widthStyle
+    ? { width: widthStyle }
+    : {
+        height: heightStyle,
+        width: `calc(${heightStyle} * 418 / 872)`,
+      };
 
   return (
     <div
@@ -116,11 +133,7 @@ function PhoneUnit({
         statusBarTone={statusBarTone}
         screenBg={screenBg}
         appLabel={app.title}
-        style={{
-          height: heightStyle,
-          width: `calc(${heightStyle} * 418 / 872)`,
-          ...(maxWidth ? { maxWidth } : {}),
-        }}
+        style={frameStyle}
       >
         {renderAppScreen(app.id, screenIdx, setScreenIdx)}
       </IPhoneFrame>
@@ -201,34 +214,103 @@ function DesktopSlide({
 }
 
 function MobileShowcase() {
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const reducedMotion = Boolean(useReducedMotion());
+
+  // Track which phone sits closest to the horizontal viewport center so each
+  // card scales/fades cleanly while swiping on touch devices.
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+
+    let rafId = 0;
+
+    const updateActive = () => {
+      rafId = 0;
+      const box = scroller.getBoundingClientRect();
+      const centerX = box.left + box.width / 2;
+
+      let closest = 0;
+      let minDist = Infinity;
+
+      slideRefs.current.forEach((el, idx) => {
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const dist = Math.abs(r.left + r.width / 2 - centerX);
+        if (dist < minDist) {
+          minDist = dist;
+          closest = idx;
+        }
+      });
+
+      setActiveIdx(closest);
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateActive);
+    };
+
+    updateActive();
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      scroller.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
   return (
-    <div className="relative w-full bg-black py-10 md:hidden">
+    <div className="relative w-full bg-transparent py-6 md:hidden">
       <div
-        className="showcase-no-scrollbar flex w-full snap-x snap-mandatory overflow-x-auto scroll-smooth"
+        ref={scrollerRef}
+        className="showcase-no-scrollbar flex w-full snap-x snap-mandatory overflow-x-auto px-[10vw] touch-pan-x"
+        style={{ WebkitOverflowScrolling: "touch" }}
         aria-label="Mobile application showcase"
       >
-        {SHOWCASE_APPS.map((app) => (
-          <div
-            key={app.id}
-            className="relative flex w-full shrink-0 snap-center items-center justify-center px-6 py-4"
-          >
+        {SHOWCASE_APPS.map((app, index) => {
+          const isActive = index === activeIdx;
+          return (
             <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background: `radial-gradient(300px 300px at 50% 49%, ${app.ambientGlow} 0%, rgba(255,255,255,0.025) 38%, transparent 72%)`,
+              key={app.id}
+              ref={(el) => {
+                slideRefs.current[index] = el;
               }}
-            />
-
-            <div className="relative z-10">
-              <PhoneUnit
-                app={app}
-                heightStyle="min(70svh, 610px)"
-                maxWidth="82vw"
+              className="relative flex w-[80vw] shrink-0 snap-center items-center justify-center px-3 py-4"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+                style={{
+                  background: `radial-gradient(280px 280px at 50% 49%, ${app.ambientGlow} 0%, rgba(255,255,255,0.025) 38%, transparent 72%)`,
+                  opacity: isActive ? 1 : 0.35,
+                }}
               />
+
+              <motion.div
+                className="relative z-10 will-change-transform"
+                animate={
+                  reducedMotion
+                    ? { scale: 1, opacity: 1 }
+                    : {
+                        scale: isActive ? 1 : 0.9,
+                        opacity: isActive ? 1 : 0.45,
+                        y: isActive ? 0 : 12,
+                      }
+                }
+                transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <PhoneUnit
+                  app={app}
+                  isFocused={isActive}
+                  widthStyle="min(72vw, calc(66svh * 418 / 872), 300px)"
+                />
+              </motion.div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
@@ -336,10 +418,10 @@ function DesktopShowcase() {
   return (
     <div
       ref={containerRef}
-      className="relative hidden w-full bg-black md:block"
+      className="relative hidden w-full bg-transparent md:block"
       style={{ height: `${100 + LAST_INDEX * 94}vh` }}
     >
-      <div className="sticky top-0 h-screen w-full overflow-hidden bg-black">
+      <div className="sticky top-0 h-screen w-full overflow-hidden bg-transparent">
         <motion.div
           className="flex h-full will-change-transform"
           style={{
@@ -367,7 +449,7 @@ export default function Work() {
     <section
       id="work-showcase"
       aria-label="Selected iOS Application Designs"
-      className="relative w-full bg-black"
+      className="relative w-full bg-transparent"
     >
       <DesktopShowcase />
       <MobileShowcase />

@@ -47,96 +47,134 @@ const CARDS: Card[] = [
 const MORPH_WORDS = ["Work", "Create", "Design", "Build", "Imagine"];
 
 export default function Social() {
+  const wrapperRef = useRef<HTMLElement | null>(null);
   const sectionRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [bgColor, setBgColor] = useState("#000000");
 
-  // Background Color Change Logic (preserved untouched)
+  // Smooth full-viewport color wash: transitions the entire screen background
+  // based on whichever card currently owns the viewport center, eliminating any
+  // hard horizontal "section" seams between Intro, Social cards, and Work.
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const bg = entry.target.getAttribute("data-bg");
-            if (bg) setBgColor(bg);
-          }
-        });
-      },
-      {
-        threshold: 0.3,
+    let rafId = 0;
+
+    const updateBg = () => {
+      rafId = 0;
+      const wrapper = wrapperRef.current;
+      if (!wrapper) return;
+
+      const wrapRect = wrapper.getBoundingClientRect();
+      const midY = window.innerHeight * 0.5;
+
+      // Only tint the viewport while inside the Social band
+      if (wrapRect.top > midY || wrapRect.bottom < midY) {
+        setBgColor("#000000");
+        return;
       }
-    );
 
-    sectionRefs.current.forEach((section) => {
-      if (section) observer.observe(section);
-    });
+      let bestColor = "#000000";
+      let bestDist = Infinity;
 
-    return () => observer.disconnect();
+      for (const el of sectionRefs.current) {
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        const center = rect.top + rect.height / 2;
+        const dist = Math.abs(center - midY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestColor = el.getAttribute("data-bg") || "#000000";
+        }
+      }
+
+      setBgColor(bestColor);
+    };
+
+    const schedule = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateBg);
+    };
+
+    updateBg();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
   }, []);
 
+  const isTinted = bgColor !== "#000000";
+
   return (
-    <section
-      className="relative w-full transition-colors duration-1000 ease-in-out"
-      style={{ backgroundColor: bgColor }}
-    >
-      {/* TOP BLACK TRIGGER ZONE - Mobile pe 15vh, Desktop pe 30vh */}
+    <>
+      {/* Full-viewport seamless color backdrop — sits above main's black base
+          and below all section content, eliminating horizontal section seams */}
       <div
-        ref={(el) => {
-          sectionRefs.current[0] = el;
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10 transition-[background-color,opacity] duration-700 ease-out"
+        style={{
+          backgroundColor: bgColor,
+          opacity: isTinted ? 1 : 0,
         }}
-        data-bg="#000000"
-        className="h-[15vh] md:h-[30vh] w-full"
       />
 
-      {/* Buffer gap - Mobile pe 10vh, Desktop pe 20vh */}
-      <div className="h-[10vh] md:h-[20vh] w-full" />
-
-      <div className="w-full">
-        {CARDS.map((card, index) => (
-          <div key={card.title} className="w-full">
-            {/* CARDS WALE TRIGGER ZONE - Mobile pe 75vh, Desktop pe 100vh (h-screen) */}
-            <div
-              ref={(el) => {
-                sectionRefs.current[index + 1] = el;
-              }}
-              data-bg={card.bg}
-              className="flex h-[75vh] md:h-screen w-full items-center justify-center px-4 md:px-0"
-            >
-              <a
-                href={card.link}
-                target="_blank"
-                rel={card.rel}
-                aria-label={card.alt}
-                className="block w-[min(88vw,760px)] cursor-pointer transition-transform duration-300 hover:scale-[1.02]"
-              >
-                <Image
-                  src={card.image}
-                  alt={card.alt}
-                  priority={index === 0}
-                  className="h-auto w-full select-none"
-                />
-              </a>
-            </div>
-
-            {/* Gap between cards - Mobile pe 10vh, Desktop pe 30vh */}
-            <div className="h-[10vh] md:h-[30vh] w-full" />
-          </div>
-        ))}
-      </div>
-
-      {/* BOTTOM BLACK TRIGGER ZONE — Text Morph (Work / Create / Design / Build / Imagine) */}
-      <div
-        ref={(el) => {
-          sectionRefs.current[CARDS.length + 1] = el;
-        }}
-        data-bg="#000000"
-        className="relative flex h-[78vh] md:h-screen w-full items-center justify-center overflow-hidden px-4"
-      >
-        <TextMorph
-          words={MORPH_WORDS}
-          interval={2300}
-          className="text-[clamp(58px,16vw,210px)]"
+      <section ref={wrapperRef} className="relative w-full bg-transparent">
+        {/* TOP BLACK TRIGGER ZONE */}
+        <div
+          ref={(el) => {
+            sectionRefs.current[0] = el;
+          }}
+          data-bg="#000000"
+          className="h-[10vh] md:h-[26vh] w-full"
         />
-      </div>
-    </section>
+
+        <div className="w-full">
+          {CARDS.map((card, index) => (
+            <div key={card.title} className="w-full">
+              {/* CARDS TRIGGER ZONE — generous centered viewport framing */}
+              <div
+                ref={(el) => {
+                  sectionRefs.current[index + 1] = el;
+                }}
+                data-bg={card.bg}
+                className="flex min-h-[64svh] md:h-screen w-full items-center justify-center px-5 md:px-0 py-8 md:py-0"
+              >
+                <a
+                  href={card.link}
+                  target="_blank"
+                  rel={card.rel}
+                  aria-label={card.alt}
+                  className="block w-[min(90vw,760px)] cursor-pointer transition-transform duration-300 md:hover:scale-[1.02]"
+                >
+                  <Image
+                    src={card.image}
+                    alt={card.alt}
+                    priority={index === 0}
+                    className="h-auto w-full select-none rounded-[20px] md:rounded-none"
+                  />
+                </a>
+              </div>
+
+              {/* Gap between cards */}
+              <div className="h-[10vh] md:h-[26vh] w-full" />
+            </div>
+          ))}
+        </div>
+
+        {/* BOTTOM BLACK TRIGGER ZONE — Text Morph (Work / Create / Design / Build / Imagine) */}
+        <div
+          ref={(el) => {
+            sectionRefs.current[CARDS.length + 1] = el;
+          }}
+          data-bg="#000000"
+          className="relative flex min-h-[48svh] md:h-screen w-full items-center justify-center overflow-hidden px-4"
+        >
+          <TextMorph
+            words={MORPH_WORDS}
+            interval={2300}
+            className="text-[clamp(56px,16vw,210px)]"
+          />
+        </div>
+      </section>
+    </>
   );
 }

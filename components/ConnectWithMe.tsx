@@ -1,41 +1,30 @@
 "use client";
 
-import React from 'react';
-import BorderGlow from './BorderGlow';
+import React from "react";
+import StaggeredText from "./StaggeredText";
 
 export default function ConnectWithMe() {
   return (
-    <section className="flex h-[100vh] w-full items-center justify-center bg-black px-6">
-      
-      {/* Enlarge (hover:scale) wala effect yahan se poora hata diya hai */}
-      <BorderGlow
-        edgeSensitivity={30}
-        glowColor="40 80 80"
-        backgroundColor="#120F17"
-        borderRadius={40} 
-        glowRadius={40}
-        glowIntensity={1}
-        coneSpread={25}
-        animated={false}
-        colors={['#c084fc', '#f472b6', '#38bdf8']}
-        className="w-full max-w-sm cursor-pointer"
+    <section
+      aria-label="Connect with Aryan Chaudhary"
+      className="flex min-h-[44svh] w-full items-center justify-center bg-transparent py-14 md:min-h-[78vh] md:py-24"
+    >
+      <a
+        href="https://www.instagram.com/aryanchaudharydesign/"
+        target="_blank"
+        rel="me noopener noreferrer"
+        aria-label="Connect with Aryan Chaudhary on Instagram (@aryanchaudharydesign)"
+        className="flex h-[clamp(142px,30vw,390px)] w-[95%] items-center justify-center rounded-full bg-[#FE5300] px-6 md:px-8 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-black"
       >
-        
-        <a 
-          href="https://www.instagram.com/aryanchaudharydesign/"
-          target="_blank"
-          rel="me noopener noreferrer"
-          aria-label="Connect with Aryan Chaudhary on Instagram (@aryanchaudharydesign)"
-          title="Aryan Chaudhary on Instagram (@aryanchaudharydesign)"
-          className="flex h-[160px] md:h-[180px] w-full items-center justify-center p-6 text-center"
-        >
-          <h2 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
-            Connect with Me.
-          </h2>
-        </a>
-
-      </BorderGlow>
-      
+        <StaggeredText
+          as="h2"
+          text="Connect"
+          splitBy="chars"
+          stagger={0.048}
+          duration={0.62}
+          className="font-sans text-[clamp(3.3rem,15.8vw,15rem)] font-bold leading-none tracking-[-0.04em] text-white select-none"
+        />
+      </a>
     </section>
   );
 }

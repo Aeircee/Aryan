@@ -136,9 +136,9 @@ function StackCard({
       className="
         absolute left-1/2 top-1/2
         -translate-x-1/2 -translate-y-1/2
-        w-[clamp(140px,18vw,240px)]
+        w-[clamp(124px,30vw,180px)] md:w-[clamp(140px,18vw,240px)]
         aspect-[3/4]
-        rounded-[28px]
+        rounded-[24px] md:rounded-[28px]
         border border-white/10
         shadow-[0_10px_30px_rgba(0,0,0,0.25)]
         cursor-pointer
@@ -177,10 +177,10 @@ export default function Component0() {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full h-[140vh] bg-[#050505]"
+      className="relative w-full h-[112svh] md:h-[140vh] bg-transparent"
     >
-      <div className="relative h-screen w-full flex items-center justify-center overflow-visible">
-        <div className="relative w-full flex flex-col items-center justify-center -translate-y-[4%]">
+      <div className="relative h-[100svh] md:h-screen w-full flex items-center justify-center overflow-visible">
+        <div className="relative w-full flex flex-col items-center justify-center -translate-y-[18%] md:-translate-y-[4%]">
           <motion.h2
             initial={{ opacity: 0, y: 50, scale: 0.96, filter: "blur(12px)" }}
             animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
@@ -213,8 +213,8 @@ export default function Component0() {
             Aryan <br /> Chaudhary
           </motion.h1>
 
-          <div className="absolute left-1/2 top-[90%] w-[120vw] -translate-x-1/2 z-30">
-            <div className="relative mx-auto h-[520px] sm:h-[580px] md:h-[620px] lg:h-[680px]">
+          <div className="absolute left-1/2 top-[96%] md:top-[90%] w-[120vw] -translate-x-1/2 z-30">
+            <div className="relative mx-auto h-[320px] sm:h-[400px] md:h-[620px] lg:h-[680px]">
               {cards.map((card, index) => (
                 <StackCard
                   key={card.id}
@@ -226,7 +226,7 @@ export default function Component0() {
             </div>
           </div>
 
-          <div className="pointer-events-none absolute bottom-0 left-0 w-full h-[25%] bg-gradient-to-t from-[#050505] to-transparent z-10" />
+          <div className="pointer-events-none absolute bottom-0 left-0 w-full h-[25%] bg-gradient-to-t from-black/70 to-transparent z-10" />
         </div>
       </div>
     </section>
